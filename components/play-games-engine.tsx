@@ -319,6 +319,7 @@ function QuizTenGame({ gameId, level, stars, onFinish, onBack, onReplay, onNextG
   const { isEnglish } = useLanguage();
   const feedback=useFeedback();
   const meta = GAMES_META[gameId];
+  const visual = getGameVisualTheme(gameId);
   const outfit = getTutaOutfitForGame(gameId);
   const timeBudget = getExerciseTimeSec(level);
   const total = exercisesForLevel(level);
