@@ -32,24 +32,27 @@ curl -fsS http://127.0.0.1:3000/api/health
 
 ## 2. Nginx والنطاق وHTTPS
 
-انسخ `ops/nginx-rahiq.conf` إلى موقع Nginx، واستبدل `app.example.com` بالنطاق الحقيقي. لا تضف `try_files`؛ مرّر جميع المسارات إلى Express حتى يبقى مسار API وfallback الخاص بـExpo سليمين:
+يستمع التطبيق في الإنتاج إلى `127.0.0.1:3000`، ويجب أن يمر كل من صفحات Expo Router وAPI إلى Express دون `try_files`. ابدأ بـ`ops/nginx-bootstrap.conf` بعد استبدال `rahiq.example.com` بنطاقك، وفعّله كإعداد HTTP مؤقت. جهّز `/var/www/html`، ثم اختبر Nginx واطلب الشهادة عبر webroot:
 
 ```bash
+sudo install -d -m 755 /var/www/html
+sudo install -m 644 ops/nginx-bootstrap.conf /etc/nginx/sites-available/rahiq
 sudo ln -s /etc/nginx/sites-available/rahiq /etc/nginx/sites-enabled/rahiq
 sudo nginx -t && sudo systemctl reload nginx
+sudo certbot certonly --webroot -w /var/www/html -d rahiq.example.com -d www.rahiq.example.com
 ```
 
-في DNS، وجّه سجل `A` إلى IPv4 العام للخادم، وسجل `AAAA` فقط إن كان IPv6 مهيأ. بعد ظهور DNS من الإنترنت، ثبّت شهادة TLS:
+في DNS، وجّه سجل `A` إلى IPv4 العام للخادم، وسجل `AAAA` فقط إن كان IPv6 مهيأ. بعد إصدار الشهادة، استبدل الإعداد المؤقت بقالب `ops/nginx-rahiq.conf`، وغيّر أسماء النطاقات فيه، ثم اختبر Nginx وأعد تحميله. تأكد من وجود ملفات إعداد Certbot المشار إليها في قالب TLS.
 
 ```bash
-sudo apt update
-sudo apt install nginx certbot python3-certbot-nginx
 sudo ufw allow 'Nginx Full'
-sudo certbot --nginx -d app.example.com
+sudo nginx -t && sudo systemctl reload nginx
 sudo certbot renew --dry-run
 ```
 
-إذا كان هناك `www`، أضفه إلى `server_name` وإلى أمر Certbot. بعد ذلك اختبر `https://app.example.com/`, `/family-games`, `/assembly-games`, و`/api/health`.
+اختبر `https://rahiq.example.com/`, `/family-games`, `/assembly-games`, و`/api/health`. قالب HTTPS يوجه `www` إلى النطاق الأساسي ويسجل طلبات Nginx في `/var/log/nginx/rahiq.*.log`.
+
+للمراقبة، سجلات journald، فحص الصحة المتكرر، وتعليمات أمن الخادم، راجع [دليل المراقبة والأمن](MONITORING-SECURITY-AR.md). لا ينبه فاحص الصحة الحالي إلى جهة خارجية؛ أضف مراقبًا خارجيًا تملكه إذا لزم التنبيه عند تعطل الخادم بالكامل.
 
 ## 3. النشر التلقائي للويب من GitHub Actions
 

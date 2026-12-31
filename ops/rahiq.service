@@ -1,7 +1,7 @@
 [Unit]
 Description=Rahiq Express production application
-After=network.target
-Wants=network.target
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=simple
@@ -10,12 +10,26 @@ Group=rahiq
 WorkingDirectory=/srv/rahiq/current
 EnvironmentFile=/etc/rahiq/rahiq.env
 ExecStart=/usr/bin/node server-dist/index.mjs
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=rahiq
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
 PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
 ProtectSystem=strict
-ReadWritePaths=/srv/rahiq
+StateDirectory=rahiq
+ReadWritePaths=/var/lib/rahiq
+RestrictSUIDSGID=true
+LockPersonality=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+UMask=0027
 
 [Install]
 WantedBy=multi-user.target

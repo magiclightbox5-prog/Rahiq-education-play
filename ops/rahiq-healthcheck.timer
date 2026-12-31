@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Rahiq health check periodically
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=2min
+AccuracySec=15s
+Unit=rahiq-healthcheck.service
+
+[Install]
+WantedBy=timers.target

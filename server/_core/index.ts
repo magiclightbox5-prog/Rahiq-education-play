@@ -47,8 +47,9 @@ async function startServer() {
   });
 
   const port = Number.parseInt(process.env.PORT || "3000", 10);
-  server.listen(port, "0.0.0.0", () => {
-    console.log(`[web] listening on ${port}`);
+  const host = process.env.HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : "0.0.0.0");
+  server.listen(port, host, () => {
+    console.log(`[web] listening on ${host}:${port}`);
   });
 }
 

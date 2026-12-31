@@ -25,7 +25,7 @@ pnpm build
 
 ## إعداد الإنتاج
 
-توجد قوالب GitHub Actions وsystemd وNginx والنسخ الاحتياطي في مجلد `ops/` و`.github/workflows/`. راجع [دليل إعداد الإنتاج](ops/PRODUCTION-SETUP-AR.md) قبل تفعيل أي سير عمل؛ نشر الإنتاج والإرسال للمتاجر معطّلان افتراضيًا حتى تضاف أسرار الحسابات وبيانات الخادم.
+توجد قوالب GitHub Actions وsystemd وNginx والنسخ الاحتياطي في مجلد `ops/` و`.github/workflows/`. راجع [دليل إعداد الإنتاج](ops/PRODUCTION-SETUP-AR.md) و[دليل المراقبة والأمن](ops/MONITORING-SECURITY-AR.md) قبل تفعيل أي سير عمل؛ نشر الإنتاج والإرسال للمتاجر معطّلان افتراضيًا حتى تضاف أسرار الحسابات وبيانات الخادم.
 
 ## استعادة النسخة من Git bundle
 

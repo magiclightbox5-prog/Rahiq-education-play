@@ -1,0 +1,19 @@
+[Unit]
+Description=Check Rahiq application health endpoint
+After=rahiq.service
+
+[Service]
+Type=oneshot
+User=rahiq
+Group=rahiq
+ExecStart=/usr/local/sbin/rahiq-healthcheck
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=rahiq-healthcheck
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
