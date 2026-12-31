@@ -4,31 +4,44 @@
 
 ## 1. تطبيق Express عبر systemd
 
-يستخدم الخادم `dist/` و`server-dist/` اللذين ينتجهما `pnpm build`، ويخدم مسارات Expo Router الداخلية عبر fallback إلى `index.html`. راجع `ops/rahiq.service`؛ اضبط اسم المستخدم ومسار Node و`WorkingDirectory` إذا اختلفت بيئتكم. قالب النشر الآلي يفترض `/srv/rahiq`, المستخدم `rahiq`، وخدمة systemd باسم `rahiq`.
+يستخدم الخادم `dist/` و`server-dist/` اللذين ينتجهما `pnpm build`، ويخدم مسارات Expo Router عبر fallback إلى `index.html`. الافتراضيات المثبتة في التطبيق والسكربت هي `/srv/rahiq`، والمستخدم الخادمي `rahiq`، وخدمة systemd باسم `rahiq`، والمنفذ المحلي `3000` على `127.0.0.1`.
 
 على الخادم:
 
 ```bash
-sudo useradd --system --home /srv/rahiq --shell /usr/sbin/nologin rahiq
-sudo install -d -o rahiq -g rahiq /srv/rahiq/releases
-sudo install -d -m 750 /etc/rahiq
-sudo install -m 644 ops/rahiq.service /etc/systemd/system/rahiq.service
-sudo install -m 600 /dev/null /etc/rahiq/rahiq.env
+sudo useradd --system --user-group --home-dir /var/lib/rahiq --shell /usr/sbin/nologin rahiq
+sudo install -d -o root -g rahiq -m 750 /srv/rahiq /srv/rahiq/releases /etc/rahiq
+sudo install -o root -g root -m 644 ops/rahiq.service /etc/systemd/system/rahiq.service
+sudo install -o root -g rahiq -m 640 ops/rahiq.env.example /etc/rahiq/rahiq.env
 sudo nano /etc/rahiq/rahiq.env
 ```
 
-املأ `/etc/rahiq/rahiq.env` بقيم الإنتاج من مدير الأسرار، ولا تضع قيمًا حقيقية في GitHub أو ملفات عامة. قد تحتاج البيئة إلى `PORT=3000`, `DATABASE_URL`, `MANUS_JWT_SECRET`, `MANUS_PROJECT_ID`, إعداد OAuth وForge/Gemini. يجب إتاحة متغيرات Expo العامة المطلوبة وقت بناء الواجهة في بيئة البناء، لا كأسرار خادم بعد البناء.
+يتضمن `ops/rahiq.env.example` القيم غير السرية `NODE_ENV=production`, `HOST=127.0.0.1`, و`PORT=3000`. املأ القيم الاختيارية التي تتطلبها ميزات المشروع من مدير أسرار الخادم: `DATABASE_URL`, `MANUS_JWT_SECRET`, `MANUS_PROJECT_ID`, إعداد OAuth وForge/Gemini. لا تضع أسرارًا في Git أو في قيم Expo العامة؛ متغيرات Expo العامة المطلوبة تُضبط وقت بناء الواجهة. احفظ الملف بصلاحيات `root:rahiq` و`0640`.
 
-أنشئ الإصدار الأول بـ`pnpm install --frozen-lockfile && pnpm build` وانشر مجلدي `dist/` و`server-dist/` مع `package.json` و`pnpm-lock.yaml`، ثم ثبّت الاعتمادات الإنتاجية وشغّل الخدمة. بعد اكتمال الإصدار الأول:
+ثبّت Node.js 24 وCorepack/pnpm 9.12.0 على الخادم لمطابقة بيئة CI، وتأكد أن `node` متاح في `/usr/bin/node` وأن `corepack` متاح لمستخدم `rahiq`. ثبّت مشغّل النشر الجذري مرة واحدة بعد مراجعة السكربت:
 
 ```bash
+sudo install -o root -g root -m 755 ops/deploy-on-server.sh /usr/local/sbin/rahiq-deploy
 sudo systemctl daemon-reload
-sudo systemctl enable --now rahiq
-sudo systemctl status rahiq
-curl -fsS http://127.0.0.1:3000/api/health
 ```
 
-تتطلب النشر الآلي صلاحية sudo محدودة للمستخدم المنفذ كي يكتب تحت `/srv/rahiq` ويعيد تشغيل خدمة `rahiq`. لا تمنح مستخدم GitHub وصول root تفاعليًا أو كلمات مرور؛ استخدم مفتاح نشر مقيّدًا وقواعد `sudoers` محدودة.
+في أول تثبيت، جهّز مستخدم النشر وقاعدة `sudoers` في القسم 6. من نسخة موثوقة للمستودع، نفّذ اختبار النشر اليدوي التالي بعد ضبط متغير `PROD_HOST` واختبار مفتاح SSH وبصمة المضيف:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm check && pnpm test && pnpm build
+RELEASE_ID=$(git rev-parse HEAD)
+printf '%s\n' "$RELEASE_ID" > release-id
+tar -czf rahiq-release.tgz release-id dist server-dist package.json pnpm-lock.yaml
+rm -f release-id
+scp -i "$HOME/.ssh/rahiq-deploy" -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+  rahiq-release.tgz "rahiq-deploy@$PROD_HOST:/tmp/rahiq-release.tgz"
+ssh -i "$HOME/.ssh/rahiq-deploy" -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+  "rahiq-deploy@$PROD_HOST" 'sudo -n /usr/local/sbin/rahiq-deploy'
+rm -f rahiq-release.tgz
+```
+
+السكربت ينشئ الإصدار تحت `/srv/rahiq/releases/<commit>`، ويحرك رابط `/srv/rahiq/current`، ويعيد تشغيل الخدمة ويفحص `/api/health`، ثم يتراجع عند الفشل. بعد نجاح أول إصدار فعّل الخدمة عند الإقلاع: `sudo systemctl enable rahiq`.
 
 ## 2. Nginx والنطاق وHTTPS
 
@@ -60,20 +73,22 @@ sudo certbot renew --dry-run
 
 أضف المتغيرات (Settings → Secrets and variables → Actions → Variables):
 
-- `PROD_DEPLOY_ENABLED=true` بعد اختبار النشر اليدوي.
-- `PROD_HOST`: عنوان الخادم.
-- `PROD_USER`: مستخدم SSH محدود الصلاحيات.
-- `PROD_APP_DIR=/srv/rahiq`.
-- `PROD_SERVICE_NAME=rahiq`.
-- `PROD_APP_USER=rahiq`.
-- `PROD_PORT=3000`.
+- `PROD_HOST`: عنوان IPv4 أو اسم DNS للخادم، بلا `user@` أو منفذ.
+- `PROD_USER=rahiq-deploy` (اختياري؛ هذا هو الافتراضي).
+- `PROD_DEPLOY_ENABLED=true` **فقط بعد** تهيئة الخادم واختبار الاتصال والنشر.
+- `EXPO_PUBLIC_APP_URL=https://اسم-نطاقك`: عنوان الموقع العام الذي يضمّنه Expo في نسخة الويب.
+- `EXPO_PUBLIC_SUPABASE_URL` و`EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` عند استخدام Supabase بالواجهة.
 
 وأضف الأسرار (Secrets):
 
 - `PROD_SSH_KEY`: مفتاح خاص للنشر، ومفتاحه العام على الخادم.
 - `PROD_KNOWN_HOSTS`: بصمة/سطر موثوق تم التحقق منه مستقلًا.
 
-أنشئ بيئة GitHub باسم `production` واستخدم مراجعة نشر إلزامية إن أردت موافقة بشرية قبل النشر. يجب أن يكون `corepack pnpm` وNode.js مثبتين على الخادم. لا يُفعّل سير العمل تلقائيًا قبل وجود المتغيرات والأسرار.
+سير العمل يستخدم افتراضيًا المسار `/srv/rahiq` والخدمة `rahiq` والمستخدم `rahiq` والمنفذ `3000` من سكربت root ثابت في `/usr/local/sbin/rahiq-deploy`؛ لم تعد هذه القيم تمرر عبر سطر SSH. يقتصر التنفيذ على `main`، ويمنع تشغيل عمليتي نشر في الوقت نفسه. يرفع الأرشيف إلى `/tmp/rahiq-release.tgz` ثم يشغّل `sudo -n /usr/local/sbin/rahiq-deploy` بلا وسائط.
+
+أنشئ GitHub Environment باسم `production`، وقيّد النشر إلى `main`، وفعّل مراجعة بشرية قبل النشر. لا تضف مستخدم SSH إلى مجموعة `sudo` ولا تمنحه shell root. امنح أمر `sudo` المحدد في القسم 6 فقط. يظل سير العمل متوقفًا ما لم يكن `PROD_DEPLOY_ENABLED=true`؛ لا تفعله قبل إكمال الاختبار اليدوي.
+
+قيم `EXPO_PUBLIC_*` عامة وتدخل حزمة العميل؛ لا تضع فيها كلمة مرور أو service-role key أو مفتاح Gemini. مفاتيح الخادم وقاعدة البيانات توضع فقط في `/etc/rahiq/rahiq.env` على الخادم، لا في GitHub Actions ولا في أرشيف الإصدار.
 
 ## 4. بناء Expo وEAS Submit
 
@@ -122,3 +137,43 @@ password=REPLACE_ON_SERVER
 امنح المستخدم `backup_user` صلاحية قراءة/نسخ البيانات اللازمة فقط، ولا تحط كلمة المرور في وسيطات سطر الأوامر أو المستودع. عدّل `MYSQL_DATABASE` في `/etc/rahiq/backup.env`. الجدولة الافتراضية يومية 02:30 حسب المنطقة الزمنية المحلية للخادم؛ اضبط التوقيت حسب سياسة التشغيل.
 
 تُحفظ النسخة المحلية مضغوطة لمدة 14 يومًا، في `/var/backups/rahiq` وبصلاحيات مقيدة. قبل الاعتماد عليها، اختبر استعادة نسخة في بيئة غير إنتاجية، ثم أضف نسخًا مشفرًا خارج الخادم (مثل restic إلى تخزين بعيد) واحتفاظًا متعدد المدد. اعتمد آلية مزود Supabase لنسخ قاعدة البيانات، وخطة منفصلة لحفظ ملفات Forge/S3؛ لا يشمل سكربت MySQL هذين المصدرين. يمكن تعيين `BACKUP_FILES_DIR` لمجلد محلي بعينه، ولا ينبغي استخدامه كبديل عن نسخ كائنات S3.
+
+## 6. جدار الحماية وصلاحيات مستخدم النشر
+
+### UFW
+
+تحقق من منفذ SSH الفعلي قبل تفعيل الجدار الناري. إذا لم يكن SSH على المنفذ 22، أضف السماح للمنفذ الصحيح بدل قاعدة `OpenSSH`. لا تغلق جلسة الإدارة الحالية إلى أن تختبر اتصالًا جديدًا. افتح SSH وHTTP/HTTPS فقط؛ لا تضف أي قاعدة عامة للمنفذين 3000 أو 3306.
+
+```bash
+sudo apt install ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw limit OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw status numbered
+sudo ufw enable
+sudo ufw status verbose
+```
+
+إذا كان لديك عنوان إدارة ثابت، يمكن استبدال قاعدة `OpenSSH` بقاعدة مصدر محدد بعد التأكد من العنوان والمنفذ، مثل `sudo ufw allow from 203.0.113.10 to any port 22 proto tcp`. احذف أي سماح قديم للمنفذ `3000` أو `3306` بعد فحص `sudo ufw status numbered`. احتفظ بالسماح الصادر حتى يستطيع التطبيق الاتصال بمزودي قاعدة البيانات وGemini/Supabase وCertbot.
+
+### فصل حساب التطبيق عن حساب النشر
+
+خدمة Node تعمل بالمستخدم النظامي `rahiq` غير التفاعلي، ولا يملك هذا المستخدم shell دخول أو صلاحية sudo. ملفات الإصدارات تحت `/srv/rahiq/releases` يملكها `root:rahiq` ويستطيع التطبيق قراءتها فقط؛ بيانات التشغيل القابلة للكتابة تكون في `/var/lib/rahiq`. يحتفظ ملف الأسرار `/etc/rahiq/rahiq.env` بملكية `root:rahiq` وصلاحية `0640`.
+
+أنشئ حساب SSH منفصلًا للنشر، وضع المفتاح العام الذي يقابل Secret `PROD_SSH_KEY` في `authorized_keys` مع قيد `restrict`:
+
+```bash
+sudo useradd --create-home --user-group --shell /bin/bash rahiq-deploy
+sudo install -d -o rahiq-deploy -g rahiq-deploy -m 700 /home/rahiq-deploy/.ssh
+sudoedit /home/rahiq-deploy/.ssh/authorized_keys
+sudo chown rahiq-deploy:rahiq-deploy /home/rahiq-deploy/.ssh/authorized_keys
+sudo chmod 600 /home/rahiq-deploy/.ssh/authorized_keys
+sudo install -o root -g root -m 755 ops/deploy-on-server.sh /usr/local/sbin/rahiq-deploy
+sudo install -o root -g root -m 440 ops/rahiq-deploy.sudoers.example /etc/sudoers.d/rahiq-deploy
+sudo visudo -cf /etc/sudoers.d/rahiq-deploy
+sudo -l -U rahiq-deploy
+```
+
+أضف السطر العام فقط داخل `authorized_keys` بالشكل `restrict ssh-ed25519 AAAA... github-actions-rahiq`. قاعدة sudoers المرفقة تسمح بتشغيل سكربت root المحدد **بلا وسائط فقط**؛ لا تضف `ALL`, أو shell، أو wildcard. احتفظ بمفتاح SSH الخاص في GitHub Secret وبصمة الخادم الموثوقة في `PROD_KNOWN_HOSTS`. لا تفعّل `PROD_DEPLOY_ENABLED` إلا بعد التحقق من صلاحية `sudo -n /usr/local/sbin/rahiq-deploy` ومن عمل استعادة الإصدار وفحص الصحة.

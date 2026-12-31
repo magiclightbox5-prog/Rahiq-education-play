@@ -1,0 +1,3 @@
+# Install as /etc/sudoers.d/rahiq-deploy with root:root ownership and mode 0440.
+# Keep the empty-argument restriction: do not add wildcards or a shell command.
+rahiq-deploy ALL=(root) NOPASSWD: /usr/local/sbin/rahiq-deploy ""

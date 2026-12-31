@@ -8,10 +8,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: rahiq-production-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     # Set PROD_DEPLOY_ENABLED=true only after the server and GitHub secrets are configured.
-    if: ${{ vars.PROD_DEPLOY_ENABLED == 'true' }}
+    if: ${{ vars.PROD_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -30,6 +34,10 @@ jobs:
           cache: pnpm
 
       - name: Install, verify, and build
+        env:
+          EXPO_PUBLIC_APP_URL: ${{ vars.EXPO_PUBLIC_APP_URL }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           pnpm install --frozen-lockfile
           pnpm check
@@ -37,40 +45,37 @@ jobs:
           pnpm build
 
       - name: Package release
-        run: tar -czf rahiq-release.tgz dist server-dist package.json pnpm-lock.yaml
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > release-id
+          tar -czf rahiq-release.tgz release-id dist server-dist package.json pnpm-lock.yaml
+          rm -f release-id
 
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
         run: |
+          set -euo pipefail
+          : "${SSH_PRIVATE_KEY:?Set GitHub secret PROD_SSH_KEY}"
+          : "${SSH_KNOWN_HOSTS:?Set GitHub secret PROD_KNOWN_HOSTS}"
+          umask 077
           install -d -m 700 ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
 
       - name: Upload release and deploy
         env:
           PROD_HOST: ${{ vars.PROD_HOST }}
-          PROD_USER: ${{ vars.PROD_USER }}
-          PROD_APP_DIR: ${{ vars.PROD_APP_DIR }}
-          PROD_SERVICE_NAME: ${{ vars.PROD_SERVICE_NAME }}
-          PROD_APP_USER: ${{ vars.PROD_APP_USER }}
-          PROD_PORT: ${{ vars.PROD_PORT }}
+          PROD_USER: ${{ vars.PROD_USER || 'rahiq-deploy' }}
         run: |
           set -euo pipefail
           : "${PROD_HOST:?Set repository variable PROD_HOST}"
           : "${PROD_USER:?Set repository variable PROD_USER}"
-          : "${PROD_APP_DIR:?Set repository variable PROD_APP_DIR}"
-          : "${PROD_SERVICE_NAME:?Set repository variable PROD_SERVICE_NAME}"
-          : "${PROD_APP_USER:?Set repository variable PROD_APP_USER}"
-          : "${PROD_PORT:?Set repository variable PROD_PORT}"
-          [[ "$PROD_APP_DIR" == /* ]]
-          [[ "$PROD_SERVICE_NAME" =~ ^[A-Za-z0-9_.@-]+$ ]]
-          [[ "$PROD_APP_USER" =~ ^[A-Za-z0-9_.-]+$ ]]
-          [[ "$PROD_PORT" =~ ^[0-9]+$ ]]
-          RELEASE_ID="${GITHUB_SHA}"
-          scp -i ~/.ssh/id_ed25519 -o BatchMode=yes rahiq-release.tgz ops/deploy-on-server.sh \
-            "$PROD_USER@$PROD_HOST:/tmp/"
-          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes "$PROD_USER@$PROD_HOST" \
-            "sudo bash /tmp/deploy-on-server.sh /tmp/rahiq-release.tgz '$PROD_APP_DIR' '$PROD_SERVICE_NAME' '$PROD_APP_USER' '$PROD_PORT' '$RELEASE_ID'"
+          [[ "$PROD_HOST" =~ ^[A-Za-z0-9.-]+$ && "$PROD_HOST" != *..* ]]
+          [[ "$PROD_USER" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]]
+          SSH_OPTS=(-i "$HOME/.ssh/id_ed25519" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o IdentitiesOnly=yes -o "UserKnownHostsFile=$HOME/.ssh/known_hosts" -o ConnectTimeout=15)
+          scp "${SSH_OPTS[@]}" rahiq-release.tgz "$PROD_USER@$PROD_HOST:/tmp/rahiq-release.tgz"
+          ssh "${SSH_OPTS[@]}" "$PROD_USER@$PROD_HOST" 'sudo -n /usr/local/sbin/rahiq-deploy'
