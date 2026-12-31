@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {Animated,Pressable,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import {Pressable,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import * as Haptics from 'expo-haptics';
 import {useLanguage} from '@/lib/language';
 import {useHeartBank} from '@/lib/heart-context';
@@ -47,7 +47,7 @@ export function EmotionChallenge({level,selection,onDone,onBack,onNextGame}:{lev
  const finish=(score:number,mistakes:number)=>{if(finished.current)return;finished.current=true;const elapsed=Math.max(1,Math.round((Date.now()-started.current)/1000));const tier=medalTierForRound(elapsed/target,mistakes,budget);setResult({score,wrong:mistakes,elapsed,tier});onDone(score,elapsed,tier,target);};
  const wrongAnswer=()=>{if(locked.current||finished.current)return;locked.current=true;const n=wrong+1;setWrong(n);setMood('sad');sfx('wrong');if(bank.hearts>0)bank.setHearts(v=>Math.max(0,v-1));if(bank.hearts<=1&&!bank.protection)finish(index,n);else{setTimeout(()=>{locked.current=false;setSeconds(budget);},500);}};
  const answer=(emotion:Emotion)=>{if(locked.current||finished.current)return;if(emotion.id!==current.answer){wrongAnswer();return;}locked.current=true;setMood('happy');if(index===target-1){sfx('win');finish(target,wrong);}else{sfx(index%3===2?'star':'correct');void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(()=>{});setTimeout(()=>{setIndex(v=>v+1);setMood('think');locked.current=false;setSeconds(budget);},450);}};
- useEffect(()=>{if(result)return;const deadline=Date.now()+budget*1000;const timer=setInterval(()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));setSeconds(left);if(left===0)wrongAnswer();},180);return()=>clearInterval(timer);},[index,attempt,result]);
+ useEffect(()=>{if(result)return;const deadline=Date.now()+budget*1000;const timer=setInterval(()=>{const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));setSeconds(left);if(left===0)wrongAnswer();},180);return()=>clearInterval(timer);},[index,wrong,attempt,result]);
  const restart=()=>{setIndex(0);setWrong(0);setSeconds(budget);setMood('think');setResult(null);started.current=Date.now();locked.current=false;finished.current=false;setAttempt(v=>v+1);};
  const message=result?(result.score===target?t('أحسنت! فهمت المشاعر جيداً!','Wonderful! You understood the feelings!'):t('لا بأس، نتعلم معاً. حاول مرة أخرى!','That is okay. We learn together. Try again!')):mood==='happy'?feedbackPhrase(true,index+1,en):mood==='sad'?feedbackPhrase(false,wrong,en):t('انظر إلى الموقف وفكّر: كيف يشعر الطفل؟','Look at the scene and think: how does the child feel?');
  const {width}=useWindowDimensions();
