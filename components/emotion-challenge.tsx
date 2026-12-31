@@ -34,7 +34,7 @@ const emotions=[
 ] as const;
 type Situation=typeof situations[number];
 type Emotion=typeof emotions[number];
-function shuffled<T>(values:T[]){const a=[...values];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function shuffled<T>(values:readonly T[]){const a=[...values];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 export function EmotionChallenge({level,selection,onDone,onBack,onNextGame}:{level:Level;selection:FamilySelection;onDone:(score:number,seconds:number,tier:MedalTier,target:number)=>void;onBack:()=>void;onNextGame?:()=>void}){
  const {isEnglish:en}=useLanguage();const bank=useHeartBank();const t=(ar:string,eng:string)=>en?eng:ar;
  const budget=getExerciseTimeSec(level),target=10,optionCount=level+2;
