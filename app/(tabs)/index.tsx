@@ -132,8 +132,7 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <FriendInviteButton isEnglish={isEnglish} />
-        <SupabaseProgressPanel isEnglish={isEnglish} />
+        <View style={{ marginBottom: 10 }}><SectionTitle number="✦" title={uiText(isEnglish, "Choose your Rahiq adventure")} detail={uiText(isEnglish, "Watch · Discover · Play and Learn")} /></View>
 
         <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/play")} style={({ pressed }) => ({ backgroundColor: "#FFEDC1", borderRadius: 24, padding: 16, marginBottom: 16, flexDirection: "row", alignItems: "center", gap: 12, opacity: pressed ? 0.82 : 1 })}>
           <View style={{ width: 72, height: 86, borderRadius: 24, backgroundColor: "#FFF8E8", alignItems: "center", justifyContent: "center", overflow: "hidden" }}><TutaMascot size={58} /></View>
@@ -161,14 +160,9 @@ export default function HomeScreen() {
         </Pressable>
         </View>
         <View style={{ marginBottom: 16 }}><HologramGames /></View>
-        <View style={{ backgroundColor: "#FFF8E8", borderRadius: 24, borderWidth: 1, borderColor: "#F1E2B5", padding: 15, marginBottom: 16, flexDirection: "row", alignItems: "center", gap: 12 }}>
-          <TutaMascot size={72} />
-          <View style={{ flex: 1, alignItems: "flex-end" }}>
-            <Text style={{ color: "#8A5A17", fontSize: 13, fontWeight: "800", textAlign: "auto" }}>{uiText(isEnglish, "Your Little Guide")}</Text>
-            <Text style={{ color: COLORS.ink, fontSize: 19, fontWeight: "900", textAlign: "auto", marginTop: 3 }}>{uiText(isEnglish, "Tuta is the app’s heroine.")}</Text>
-            <Text style={{ color: "#7B6A46", fontSize: 12, lineHeight: 19, textAlign: "auto", marginTop: 6 }}>{uiText(isEnglish, "You’ll play with the children, guide them, and encourage them every step of the way.")}</Text>
-          </View>
-        </View>
+        <View style={{ marginTop: 2, marginBottom: 10 }}><SectionTitle number="+" title={uiText(isEnglish, "More ways to learn")} detail={uiText(isEnglish, "Progress, friends and teaching tools")} /></View>
+        <FriendInviteButton isEnglish={isEnglish} />
+        <SupabaseProgressPanel isEnglish={isEnglish} />
         <Pressable accessibilityRole="button" onPress={() => router.push("/(tabs)/curriculum")} style={{ backgroundColor: "#EAF2EC", borderRadius: 22, padding: 16, marginBottom: 16, flexDirection: "row", alignItems: "center", gap: 12 }}>
           <MaterialCommunityIcons name="bookshelf" size={38} color={COLORS.green}/><View style={{flex:1}}><Text style={{color:COLORS.ink,fontSize:19,fontWeight:"900",textAlign: "auto"}}>{uiText(isEnglish, "Educational Templates Library")}</Text><Text style={{color:COLORS.green,fontSize:13,lineHeight:21,textAlign: "auto"}}>{uiText(isEnglish, "Kindergarten to Grade 8 · 126 ready-to-use activities")}</Text></View><MaterialCommunityIcons name={isEnglish ? "chevron-right" : "chevron-left"} size={25} color={COLORS.green}/>
         </Pressable>
