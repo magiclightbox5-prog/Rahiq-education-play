@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
+import {createContext,useContext,useEffect,useMemo,useState,type ReactNode} from 'react';
 import {Animated,Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import QRCode from 'qrcode';
 import Svg, {Defs, Image as SvgImage, Mask, Rect} from 'react-native-svg';
@@ -44,7 +44,16 @@ export function RahiqEntryGate({children}:{children:ReactNode}){
     }finally{setLoading(false);}
   };
   const logoSize=Math.max(180,Math.min(320,width-64,height*.40));
-  const logoMaskUri=Image.resolveAssetSource(LOGO)?.uri ?? '';
+  const logoMaskUri=useMemo(()=>{
+    const asset=LOGO as unknown;
+    if(typeof asset==='string')return asset;
+    if(asset&&typeof asset==='object'&&'uri'in asset){
+      const uri=(asset as {uri?:unknown}).uri;
+      if(typeof uri==='string')return uri;
+    }
+    const resolveAssetSource=(Image as unknown as {resolveAssetSource?: (source:unknown)=>{uri?:string}|null}).resolveAssetSource;
+    return typeof resolveAssetSource==='function'?resolveAssetSource(asset)?.uri??'':'';
+  },[]);
   return <EntryContext.Provider value={{player,switchPlayer}}>
     <View style={s.root}>
       <View style={s.root} pointerEvents={open?'auto':'none'} accessibilityElementsHidden={!open} importantForAccessibility={open?'auto':'no-hide-descendants'} aria-hidden={!open}>{children}</View>
