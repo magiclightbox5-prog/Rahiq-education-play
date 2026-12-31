@@ -143,6 +143,7 @@ const config: ExpoConfig & { logoUrl: string } = {
     ],
   ],
   experiments: {
+    baseUrl: process.env.EXPO_PUBLIC_BASE_PATH ?? "",
     typedRoutes: true,
     reactCompiler: true,
   },
