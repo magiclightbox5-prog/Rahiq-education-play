@@ -1,0 +1,76 @@
+name: Deploy web to production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Set PROD_DEPLOY_ENABLED=true only after the server and GitHub secrets are configured.
+    if: ${{ vars.PROD_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install, verify, and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm test
+          pnpm build
+
+      - name: Package release
+        run: tar -czf rahiq-release.tgz dist server-dist package.json pnpm-lock.yaml
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload release and deploy
+        env:
+          PROD_HOST: ${{ vars.PROD_HOST }}
+          PROD_USER: ${{ vars.PROD_USER }}
+          PROD_APP_DIR: ${{ vars.PROD_APP_DIR }}
+          PROD_SERVICE_NAME: ${{ vars.PROD_SERVICE_NAME }}
+          PROD_APP_USER: ${{ vars.PROD_APP_USER }}
+          PROD_PORT: ${{ vars.PROD_PORT }}
+        run: |
+          set -euo pipefail
+          : "${PROD_HOST:?Set repository variable PROD_HOST}"
+          : "${PROD_USER:?Set repository variable PROD_USER}"
+          : "${PROD_APP_DIR:?Set repository variable PROD_APP_DIR}"
+          : "${PROD_SERVICE_NAME:?Set repository variable PROD_SERVICE_NAME}"
+          : "${PROD_APP_USER:?Set repository variable PROD_APP_USER}"
+          : "${PROD_PORT:?Set repository variable PROD_PORT}"
+          [[ "$PROD_APP_DIR" == /* ]]
+          [[ "$PROD_SERVICE_NAME" =~ ^[A-Za-z0-9_.@-]+$ ]]
+          [[ "$PROD_APP_USER" =~ ^[A-Za-z0-9_.-]+$ ]]
+          [[ "$PROD_PORT" =~ ^[0-9]+$ ]]
+          RELEASE_ID="${GITHUB_SHA}"
+          scp -i ~/.ssh/id_ed25519 -o BatchMode=yes rahiq-release.tgz ops/deploy-on-server.sh \
+            "$PROD_USER@$PROD_HOST:/tmp/"
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes "$PROD_USER@$PROD_HOST" \
+            "sudo bash /tmp/deploy-on-server.sh /tmp/rahiq-release.tgz '$PROD_APP_DIR' '$PROD_SERVICE_NAME' '$PROD_APP_USER' '$PROD_PORT' '$RELEASE_ID'"

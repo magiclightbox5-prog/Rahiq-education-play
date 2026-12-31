@@ -1,0 +1,21 @@
+[Unit]
+Description=Rahiq Express production application
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=rahiq
+Group=rahiq
+WorkingDirectory=/srv/rahiq/current
+EnvironmentFile=/etc/rahiq/rahiq.env
+ExecStart=/usr/bin/node server-dist/index.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/rahiq
+
+[Install]
+WantedBy=multi-user.target

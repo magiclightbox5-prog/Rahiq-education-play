@@ -1,0 +1,612 @@
+[
+  {
+    "id": "morning",
+    "title": {
+      "ar": "صباحي الجميل",
+      "en": "My morning"
+    },
+    "group": "daily",
+    "color": "#EAA343",
+    "source": "1000080498",
+    "width": 1087,
+    "height": 1536,
+    "credit": "Provided worksheet",
+    "prompt": {
+      "ar": "ماذا نفعل بعد الاستيقاظ؟ احكِ خطوات صباحك مع العائلة.",
+      "en": "What comes after waking up? Tell your family about your morning."
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أستيقظ من النوم",
+        "en": "Wake up",
+        "crop": [
+          36,
+          1189,
+          238,
+          286
+        ],
+        "fx": "☀"
+      },
+      {
+        "id": 1,
+        "ar": "أنظّف أسناني",
+        "en": "Brush my teeth",
+        "crop": [
+          306,
+          1190,
+          228,
+          286
+        ],
+        "fx": "✦"
+      },
+      {
+        "id": 2,
+        "ar": "أرتدي ملابسي",
+        "en": "Get dressed",
+        "crop": [
+          561,
+          1190,
+          228,
+          286
+        ],
+        "fx": "★"
+      },
+      {
+        "id": 3,
+        "ar": "أتناول الفطور",
+        "en": "Eat breakfast",
+        "crop": [
+          818,
+          1190,
+          231,
+          286
+        ],
+        "fx": "♥"
+      }
+    ]
+  },
+  {
+    "id": "morning-care",
+    "title": {
+      "ar": "روتيني الصباحي",
+      "en": "Morning routine"
+    },
+    "group": "daily",
+    "color": "#DF9552",
+    "source": "1000080499",
+    "width": 1087,
+    "height": 1536,
+    "credit": "Centro Integral Mi Hogar · Colegio Golden Coast",
+    "prompt": {
+      "ar": "تحدّثا عن وقت الاستيقاظ والفطور وكيف تستعدان ليوم جديد.",
+      "en": "Talk about waking up, breakfast and how you get ready for a new day."
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أستيقظ",
+        "en": "Wake up",
+        "crop": [
+          118,
+          219,
+          311,
+          278
+        ],
+        "fx": "☀"
+      },
+      {
+        "id": 1,
+        "ar": "أغسل يديّ",
+        "en": "Wash my hands",
+        "crop": [
+          117,
+          820,
+          310,
+          267
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 2,
+        "ar": "أرتدي ملابسي",
+        "en": "Get dressed",
+        "crop": [
+          113,
+          1113,
+          310,
+          272
+        ],
+        "fx": "★"
+      },
+      {
+        "id": 3,
+        "ar": "أتناول الفطور",
+        "en": "Have breakfast",
+        "crop": [
+          118,
+          523,
+          312,
+          268
+        ],
+        "fx": "♥"
+      }
+    ]
+  },
+  {
+    "id": "teeth",
+    "title": {
+      "ar": "ابتسامتي المشرقة",
+      "en": "My bright smile"
+    },
+    "group": "care",
+    "color": "#4395C9",
+    "source": "1000080492",
+    "width": 860,
+    "height": 1536,
+    "credit": "Provided worksheet",
+    "prompt": {
+      "ar": "متى ننظّف أسناننا؟ مثّلا الخطوات معًا.",
+      "en": "When do we brush our teeth? Act out the steps together."
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أضع المعجون على الفرشاة",
+        "en": "Put toothpaste on the brush",
+        "crop": [
+          21,
+          850,
+          387,
+          297
+        ],
+        "fx": "✦"
+      },
+      {
+        "id": 1,
+        "ar": "أفرّش أسناني",
+        "en": "Brush my teeth",
+        "crop": [
+          442,
+          850,
+          388,
+          297
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 2,
+        "ar": "أبصق وأتمضمض",
+        "en": "Spit and rinse",
+        "crop": [
+          21,
+          1175,
+          386,
+          302
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 3,
+        "ar": "أبتسم",
+        "en": "Smile brightly",
+        "crop": [
+          442,
+          1175,
+          387,
+          302
+        ],
+        "fx": "★"
+      }
+    ]
+  },
+  {
+    "id": "hands",
+    "title": {
+      "ar": "يداي نظيفتان",
+      "en": "Clean hands"
+    },
+    "group": "care",
+    "color": "#169C99",
+    "source": "1000080487",
+    "width": 864,
+    "height": 1536,
+    "credit": "Provided worksheet",
+    "prompt": {
+      "ar": "سمِّ المواقف التي نحتاج فيها لغسل أيدينا، مثل قبل الأكل.",
+      "en": "Name times we need to wash our hands, such as before eating."
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أبلّل يديّ بالماء",
+        "en": "Wet my hands",
+        "crop": [
+          53,
+          947,
+          218,
+          219
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 1,
+        "ar": "أضع الصابون",
+        "en": "Add soap",
+        "crop": [
+          312,
+          947,
+          220,
+          219
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 2,
+        "ar": "أفرك يديّ جيدًا",
+        "en": "Scrub my hands well",
+        "crop": [
+          574,
+          947,
+          218,
+          219
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 3,
+        "ar": "أشطف الصابون",
+        "en": "Rinse off the soap",
+        "crop": [
+          168,
+          1173,
+          218,
+          224
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 4,
+        "ar": "أجفّف يديّ",
+        "en": "Dry my hands",
+        "crop": [
+          480,
+          1175,
+          222,
+          222
+        ],
+        "fx": "✦"
+      }
+    ]
+  },
+  {
+    "id": "schoolbag",
+    "title": {
+      "ar": "حقيبتي المدرسية",
+      "en": "My school bag"
+    },
+    "group": "daily",
+    "color": "#B57AC4",
+    "source": "1000080493",
+    "width": 1536,
+    "height": 1024,
+    "credit": "Provided worksheet",
+    "prompt": {
+      "ar": "ما الأشياء التي تحتاجها في حقيبتك؟ اختاراها معًا.",
+      "en": "What do you need in your school bag? Choose together."
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أضع الكتب والأدوات في الحقيبة",
+        "en": "Pack my books and supplies",
+        "crop": [
+          18,
+          43,
+          481,
+          649
+        ],
+        "fx": "★"
+      },
+      {
+        "id": 1,
+        "ar": "أغلق الحقيبة",
+        "en": "Close the bag",
+        "crop": [
+          532,
+          43,
+          481,
+          649
+        ],
+        "fx": "✦"
+      },
+      {
+        "id": 2,
+        "ar": "أحمل حقيبتي وأودّع عائلتي",
+        "en": "Put on my bag and say goodbye",
+        "crop": [
+          1044,
+          43,
+          475,
+          649
+        ],
+        "fx": "♥"
+      }
+    ]
+  },
+  {
+    "id": "winter",
+    "title": {
+      "ar": "أستعد للخروج",
+      "en": "Ready to go out"
+    },
+    "group": "daily",
+    "color": "#6289BB",
+    "source": "1000080489",
+    "width": 1536,
+    "height": 1024,
+    "credit": "Provided worksheet",
+    "prompt": {
+      "ar": "ما الملابس المناسبة عندما يكون الجو باردًا؟",
+      "en": "What clothes help us stay warm on a cold day?"
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أرتدي الجوارب",
+        "en": "Put on my socks",
+        "crop": [
+          28,
+          36,
+          466,
+          637
+        ],
+        "fx": "★"
+      },
+      {
+        "id": 1,
+        "ar": "أرتدي المعطف والحذاء",
+        "en": "Put on my coat and shoes",
+        "crop": [
+          534,
+          36,
+          466,
+          637
+        ],
+        "fx": "✦"
+      },
+      {
+        "id": 2,
+        "ar": "أضع القبعة والوشاح وأخرج",
+        "en": "Put on hat and scarf, then go",
+        "crop": [
+          1037,
+          36,
+          471,
+          637
+        ],
+        "fx": "❄"
+      }
+    ]
+  },
+  {
+    "id": "slide",
+    "title": {
+      "ar": "ألعب على الزحلوقة",
+      "en": "Play on the slide"
+    },
+    "group": "social",
+    "color": "#DE7965",
+    "source": "1000080494",
+    "width": 1536,
+    "height": 1152,
+    "credit": "Provided worksheet",
+    "prompt": {
+      "ar": "كيف ننتظر دورنا ونستخدم الزحلوقة بأمان؟",
+      "en": "How can we take turns and use the slide safely?"
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أصعد السلم",
+        "en": "Climb the ladder",
+        "crop": [
+          74,
+          607,
+          448,
+          506
+        ],
+        "fx": "★"
+      },
+      {
+        "id": 1,
+        "ar": "أصل إلى أعلى الزحلوقة",
+        "en": "Reach the top",
+        "crop": [
+          540,
+          607,
+          464,
+          506
+        ],
+        "fx": "✦"
+      },
+      {
+        "id": 2,
+        "ar": "أنزلق إلى الأسفل",
+        "en": "Slide down",
+        "crop": [
+          1023,
+          607,
+          456,
+          506
+        ],
+        "fx": "★"
+      }
+    ]
+  },
+  {
+    "id": "plant",
+    "title": {
+      "ar": "أزرع زهرتي",
+      "en": "Grow a flower"
+    },
+    "group": "social",
+    "color": "#72A451",
+    "source": "1000080491",
+    "width": 1084,
+    "height": 1536,
+    "credit": "Profe Carolina",
+    "prompt": {
+      "ar": "كيف نعتني بالنباتات في البيت؟ ازرعا بذرة معًا.",
+      "en": "How do we care for plants at home? Plant a seed together."
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أزرع البذرة",
+        "en": "Plant the seed",
+        "crop": [
+          385,
+          333,
+          318,
+          481
+        ],
+        "fx": "✦"
+      },
+      {
+        "id": 1,
+        "ar": "أسقيها بالماء",
+        "en": "Water the seed",
+        "crop": [
+          740,
+          333,
+          320,
+          481
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 2,
+        "ar": "تنمو الزهرة",
+        "en": "Watch the flower grow",
+        "crop": [
+          27,
+          333,
+          320,
+          481
+        ],
+        "fx": "✿"
+      }
+    ]
+  },
+  {
+    "id": "juice",
+    "title": {
+      "ar": "أعدّ عصير البرتقال",
+      "en": "Make orange juice"
+    },
+    "group": "social",
+    "color": "#EB9635",
+    "source": "1000080486",
+    "width": 1087,
+    "height": 1536,
+    "credit": "Profe Carolina",
+    "prompt": {
+      "ar": "ما الخطوة التالية؟ شارك عائلتك إعداد العصير بمساعدتهم.",
+      "en": "What comes next? Make juice together with help from your family."
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "أعصر البرتقال",
+        "en": "Squeeze the orange",
+        "crop": [
+          386,
+          270,
+          321,
+          438
+        ],
+        "fx": "✦"
+      },
+      {
+        "id": 1,
+        "ar": "أصبّ العصير في الكوب",
+        "en": "Pour juice into the cup",
+        "crop": [
+          743,
+          270,
+          318,
+          438
+        ],
+        "fx": "●"
+      },
+      {
+        "id": 2,
+        "ar": "أشرب العصير",
+        "en": "Enjoy the juice",
+        "crop": [
+          29,
+          270,
+          320,
+          438
+        ],
+        "fx": "★"
+      }
+    ]
+  },
+  {
+    "id": "toys",
+    "title": {
+      "ar": "أرتّب ألعابي",
+      "en": "Tidy my toys"
+    },
+    "group": "social",
+    "color": "#6EA2BB",
+    "source": "1000080488",
+    "width": 1087,
+    "height": 1536,
+    "credit": "Profe Carolina",
+    "prompt": {
+      "ar": "كيف نتعاون في ترتيب الغرفة بعد اللعب؟",
+      "en": "How can we work together to tidy the room after play?"
+    },
+    "steps": [
+      {
+        "id": 0,
+        "ar": "ألعب بألعابي",
+        "en": "Play with my toys",
+        "crop": [
+          386,
+          297,
+          321,
+          447
+        ],
+        "fx": "★"
+      },
+      {
+        "id": 1,
+        "ar": "أضع الألعاب في الصندوق",
+        "en": "Put toys in the box",
+        "crop": [
+          744,
+          297,
+          318,
+          447
+        ],
+        "fx": "✦"
+      },
+      {
+        "id": 2,
+        "ar": "أفرح بالغرفة المرتبة",
+        "en": "Enjoy the tidy room",
+        "crop": [
+          28,
+          297,
+          321,
+          447
+        ],
+        "fx": "♥"
+      }
+    ]
+  }
+]

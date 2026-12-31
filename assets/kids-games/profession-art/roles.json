@@ -1,0 +1,962 @@
+[
+  {
+    "id": "teacher",
+    "ar": "المعلّمة",
+    "en": "Teacher",
+    "benefitAr": "المعلّمة تساعد الأطفال على التعلّم.",
+    "benefitEn": "A teacher helps children learn.",
+    "hero": "mother",
+    "atlas": "a",
+    "cell": 0,
+    "items": [
+      {
+        "id": "glasses",
+        "ar": "نظّارة",
+        "en": "Glasses",
+        "image": "school",
+        "rect": [
+          45,
+          1657,
+          197,
+          138
+        ]
+      },
+      {
+        "id": "books",
+        "ar": "كتب",
+        "en": "Books",
+        "image": "school",
+        "rect": [
+          263,
+          1657,
+          198,
+          138
+        ]
+      },
+      {
+        "id": "pointer",
+        "ar": "مؤشّر السبورة",
+        "en": "Classroom pointer",
+        "image": "school",
+        "rect": [
+          482,
+          1657,
+          194,
+          138
+        ]
+      },
+      {
+        "id": "laptop",
+        "ar": "حاسوب محمول",
+        "en": "Laptop",
+        "image": "school",
+        "rect": [
+          697,
+          1657,
+          200,
+          138
+        ]
+      },
+      {
+        "id": "cardigan",
+        "ar": "سترة",
+        "en": "Cardigan",
+        "image": "school",
+        "rect": [
+          918,
+          1657,
+          192,
+          138
+        ]
+      },
+      {
+        "id": "heels",
+        "ar": "حذاء رسمي",
+        "en": "Formal shoes",
+        "image": "school",
+        "rect": [
+          1131,
+          1657,
+          187,
+          138
+        ]
+      }
+    ]
+  },
+  {
+    "id": "student",
+    "ar": "التلميذ",
+    "en": "Student",
+    "benefitAr": "التلميذ يتعلّم أشياء جديدة كل يوم.",
+    "benefitEn": "A student learns new things every day.",
+    "hero": "brother",
+    "atlas": "a",
+    "cell": 1,
+    "items": [
+      {
+        "id": "backpack",
+        "ar": "حقيبة مدرسية",
+        "en": "School backpack",
+        "image": "school",
+        "rect": [
+          45,
+          1818,
+          197,
+          152
+        ]
+      },
+      {
+        "id": "pencil",
+        "ar": "قلم رصاص",
+        "en": "Pencil",
+        "image": "school",
+        "rect": [
+          263,
+          1818,
+          198,
+          152
+        ]
+      },
+      {
+        "id": "book",
+        "ar": "كتاب",
+        "en": "Book",
+        "image": "school",
+        "rect": [
+          482,
+          1818,
+          194,
+          152
+        ]
+      },
+      {
+        "id": "notebook",
+        "ar": "دفتر",
+        "en": "Notebook",
+        "image": "school",
+        "rect": [
+          697,
+          1818,
+          200,
+          152
+        ]
+      },
+      {
+        "id": "tie",
+        "ar": "ربطة عنق",
+        "en": "Tie",
+        "image": "school",
+        "rect": [
+          918,
+          1818,
+          192,
+          152
+        ]
+      },
+      {
+        "id": "sneakers",
+        "ar": "حذاء رياضي",
+        "en": "Trainers",
+        "image": "school",
+        "rect": [
+          1131,
+          1818,
+          187,
+          152
+        ]
+      }
+    ]
+  },
+  {
+    "id": "police",
+    "ar": "الشرطي",
+    "en": "Police officer",
+    "benefitAr": "الشرطي يحافظ على أمان المجتمع.",
+    "benefitEn": "A police officer helps keep the community safe.",
+    "hero": "father",
+    "atlas": "a",
+    "cell": 2,
+    "items": [
+      {
+        "id": "policehat",
+        "ar": "قبّعة شرطي",
+        "en": "Police cap",
+        "image": "rescue",
+        "rect": [
+          47,
+          1669,
+          213,
+          143
+        ]
+      },
+      {
+        "id": "radio",
+        "ar": "جهاز لاسلكي",
+        "en": "Radio",
+        "image": "rescue",
+        "rect": [
+          281,
+          1669,
+          187,
+          143
+        ]
+      },
+      {
+        "id": "handcuffs",
+        "ar": "أصفاد",
+        "en": "Handcuffs",
+        "image": "rescue",
+        "rect": [
+          489,
+          1669,
+          192,
+          143
+        ]
+      },
+      {
+        "id": "badge",
+        "ar": "شارة الشرطة",
+        "en": "Police badge",
+        "image": "rescue",
+        "rect": [
+          702,
+          1669,
+          183,
+          143
+        ]
+      },
+      {
+        "id": "baton",
+        "ar": "عصا الشرطة",
+        "en": "Police baton",
+        "image": "rescue",
+        "rect": [
+          906,
+          1669,
+          203,
+          143
+        ]
+      }
+    ]
+  },
+  {
+    "id": "firefighter",
+    "ar": "رجل الإطفاء",
+    "en": "Firefighter",
+    "benefitAr": "رجل الإطفاء يطفئ الحرائق ويساعد الناس.",
+    "benefitEn": "A firefighter puts out fires and helps people.",
+    "hero": "father",
+    "atlas": "a",
+    "cell": 3,
+    "items": [
+      {
+        "id": "fireboots",
+        "ar": "حذاء الإطفاء",
+        "en": "Firefighter boots",
+        "image": "rescue",
+        "rect": [
+          1130,
+          1669,
+          188,
+          143
+        ]
+      },
+      {
+        "id": "firehelmet",
+        "ar": "خوذة الإطفاء",
+        "en": "Fire helmet",
+        "image": "rescue",
+        "rect": [
+          47,
+          1835,
+          213,
+          145
+        ]
+      },
+      {
+        "id": "hose",
+        "ar": "خرطوم مياه",
+        "en": "Fire hose",
+        "image": "rescue",
+        "rect": [
+          281,
+          1835,
+          187,
+          145
+        ]
+      },
+      {
+        "id": "extinguisher",
+        "ar": "طفّاية حريق",
+        "en": "Fire extinguisher",
+        "image": "rescue",
+        "rect": [
+          489,
+          1835,
+          192,
+          145
+        ]
+      },
+      {
+        "id": "axe",
+        "ar": "فأس الإطفاء",
+        "en": "Fire axe",
+        "image": "rescue",
+        "rect": [
+          702,
+          1835,
+          183,
+          145
+        ]
+      },
+      {
+        "id": "gloves",
+        "ar": "قفّازات واقية",
+        "en": "Protective gloves",
+        "image": "rescue",
+        "rect": [
+          1130,
+          1835,
+          188,
+          145
+        ]
+      }
+    ]
+  },
+  {
+    "id": "builder",
+    "ar": "البنّاء",
+    "en": "Builder",
+    "benefitAr": "البنّاء يبني البيوت والمباني.",
+    "benefitEn": "A builder builds houses and other buildings.",
+    "hero": "brother",
+    "atlas": "a",
+    "cell": 4,
+    "items": [
+      {
+        "id": "brick",
+        "ar": "طوبة",
+        "en": "Brick",
+        "image": "build-farm",
+        "rect": [
+          46,
+          1643,
+          202,
+          156
+        ]
+      },
+      {
+        "id": "nail",
+        "ar": "مسمار",
+        "en": "Nail",
+        "image": "build-farm",
+        "rect": [
+          269,
+          1643,
+          176,
+          156
+        ]
+      },
+      {
+        "id": "hardhat",
+        "ar": "خوذة بناء",
+        "en": "Hard hat",
+        "image": "build-farm",
+        "rect": [
+          466,
+          1643,
+          207,
+          156
+        ]
+      },
+      {
+        "id": "wheelbarrow",
+        "ar": "عربة يد",
+        "en": "Wheelbarrow",
+        "image": "build-farm",
+        "rect": [
+          694,
+          1643,
+          206,
+          156
+        ]
+      },
+      {
+        "id": "saw",
+        "ar": "منشار",
+        "en": "Saw",
+        "image": "build-farm",
+        "rect": [
+          694,
+          1822,
+          206,
+          162
+        ]
+      },
+      {
+        "id": "hammer",
+        "ar": "مطرقة",
+        "en": "Hammer",
+        "image": "build-farm",
+        "rect": [
+          921,
+          1822,
+          191,
+          162
+        ]
+      }
+    ]
+  },
+  {
+    "id": "farmer",
+    "ar": "المزارع",
+    "en": "Farmer",
+    "benefitAr": "المزارع يزرع الطعام للناس والحيوانات.",
+    "benefitEn": "A farmer grows food for people and animals.",
+    "hero": "father",
+    "atlas": "a",
+    "cell": 5,
+    "items": [
+      {
+        "id": "lettuce",
+        "ar": "خسّ",
+        "en": "Lettuce",
+        "image": "build-farm",
+        "rect": [
+          921,
+          1643,
+          191,
+          156
+        ]
+      },
+      {
+        "id": "corn",
+        "ar": "ذرة",
+        "en": "Corn",
+        "image": "build-farm",
+        "rect": [
+          1133,
+          1643,
+          188,
+          156
+        ]
+      },
+      {
+        "id": "carrot",
+        "ar": "جزر",
+        "en": "Carrot",
+        "image": "build-farm",
+        "rect": [
+          46,
+          1822,
+          202,
+          162
+        ]
+      },
+      {
+        "id": "tomato",
+        "ar": "طماطم",
+        "en": "Tomato",
+        "image": "build-farm",
+        "rect": [
+          269,
+          1822,
+          176,
+          162
+        ]
+      },
+      {
+        "id": "wheat",
+        "ar": "قمح",
+        "en": "Wheat",
+        "image": "build-farm",
+        "rect": [
+          466,
+          1822,
+          207,
+          162
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chef",
+    "ar": "الطباخ",
+    "en": "Chef",
+    "benefitAr": "الطباخ يعدّ الطعام اللذيذ.",
+    "benefitEn": "A chef prepares delicious food.",
+    "hero": "little",
+    "atlas": "b",
+    "cell": 0,
+    "items": [
+      {
+        "id": "chefhat",
+        "ar": "قبّعة الطباخ",
+        "en": "Chef hat",
+        "image": "chef-dance",
+        "rect": [
+          46,
+          1634,
+          196,
+          155
+        ]
+      },
+      {
+        "id": "pan",
+        "ar": "مقلاة",
+        "en": "Frying pan",
+        "image": "chef-dance",
+        "rect": [
+          263,
+          1634,
+          205,
+          155
+        ]
+      },
+      {
+        "id": "spoon",
+        "ar": "ملعقة خشبية",
+        "en": "Wooden spoon",
+        "image": "chef-dance",
+        "rect": [
+          489,
+          1634,
+          193,
+          155
+        ]
+      },
+      {
+        "id": "salad",
+        "ar": "سلطة",
+        "en": "Salad",
+        "image": "chef-dance",
+        "rect": [
+          703,
+          1634,
+          200,
+          155
+        ]
+      },
+      {
+        "id": "chefcarrot",
+        "ar": "جزرة",
+        "en": "Carrot",
+        "image": "chef-dance",
+        "rect": [
+          924,
+          1634,
+          186,
+          155
+        ]
+      },
+      {
+        "id": "chefcoat",
+        "ar": "سترة الطباخ",
+        "en": "Chef jacket",
+        "image": "chef-dance",
+        "rect": [
+          1131,
+          1634,
+          189,
+          155
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dancer",
+    "ar": "الراقصة",
+    "en": "Dancer",
+    "benefitAr": "الراقصة تؤدّي حركات راقصة مع الموسيقى.",
+    "benefitEn": "A dancer performs steps to music.",
+    "hero": "sister",
+    "atlas": "b",
+    "cell": 1,
+    "items": [
+      {
+        "id": "bow",
+        "ar": "فيونكة",
+        "en": "Bow",
+        "image": "chef-dance",
+        "rect": [
+          46,
+          1812,
+          196,
+          158
+        ]
+      },
+      {
+        "id": "balletshoes",
+        "ar": "حذاء باليه",
+        "en": "Ballet shoes",
+        "image": "chef-dance",
+        "rect": [
+          263,
+          1812,
+          205,
+          158
+        ]
+      },
+      {
+        "id": "balletdress",
+        "ar": "فستان باليه",
+        "en": "Ballet dress",
+        "image": "chef-dance",
+        "rect": [
+          489,
+          1812,
+          193,
+          158
+        ]
+      },
+      {
+        "id": "dancenotes",
+        "ar": "نغمات موسيقية",
+        "en": "Music notes",
+        "image": "chef-dance",
+        "rect": [
+          703,
+          1812,
+          200,
+          158
+        ]
+      },
+      {
+        "id": "tiara",
+        "ar": "تاج",
+        "en": "Tiara",
+        "image": "chef-dance",
+        "rect": [
+          924,
+          1812,
+          186,
+          158
+        ]
+      },
+      {
+        "id": "tutu",
+        "ar": "تنّورة باليه",
+        "en": "Ballet skirt",
+        "image": "chef-dance",
+        "rect": [
+          1131,
+          1812,
+          189,
+          158
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doctor",
+    "ar": "الطبيب",
+    "en": "Doctor",
+    "benefitAr": "الطبيب يعالج المرضى ويساعدهم على البقاء بصحّة جيدة.",
+    "benefitEn": "A doctor treats patients and helps them stay healthy.",
+    "hero": "father",
+    "atlas": "b",
+    "cell": 2,
+    "items": [
+      {
+        "id": "stethoscope",
+        "ar": "سمّاعة طبية",
+        "en": "Stethoscope",
+        "image": "medical",
+        "rect": [
+          47,
+          1632,
+          223,
+          151
+        ]
+      },
+      {
+        "id": "thermometer",
+        "ar": "ميزان حرارة",
+        "en": "Thermometer",
+        "image": "medical",
+        "rect": [
+          291,
+          1632,
+          232,
+          151
+        ]
+      },
+      {
+        "id": "chart",
+        "ar": "ملفّ طبي",
+        "en": "Medical chart",
+        "image": "medical",
+        "rect": [
+          544,
+          1632,
+          228,
+          151
+        ]
+      },
+      {
+        "id": "coat",
+        "ar": "معطف طبي",
+        "en": "Lab coat",
+        "image": "medical",
+        "rect": [
+          47,
+          1806,
+          223,
+          164
+        ]
+      },
+      {
+        "id": "blueshoes",
+        "ar": "حذاء أزرق طبي",
+        "en": "Blue medical shoes",
+        "image": "medical",
+        "rect": [
+          544,
+          1806,
+          228,
+          164
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nurse",
+    "ar": "الممرضة",
+    "en": "Nurse",
+    "benefitAr": "الممرضة تعتني بالمرضى وتساعد الطبيب.",
+    "benefitEn": "A nurse cares for patients and helps the doctor.",
+    "hero": "mother",
+    "atlas": "b",
+    "cell": 3,
+    "items": [
+      {
+        "id": "syringe",
+        "ar": "محقنة",
+        "en": "Syringe",
+        "image": "medical",
+        "rect": [
+          793,
+          1632,
+          255,
+          151
+        ]
+      },
+      {
+        "id": "nursecap",
+        "ar": "قبّعة الممرضة",
+        "en": "Nurse cap",
+        "image": "medical",
+        "rect": [
+          1069,
+          1632,
+          251,
+          151
+        ]
+      },
+      {
+        "id": "nurseuniform",
+        "ar": "زيّ التمريض",
+        "en": "Nurse uniform",
+        "image": "medical",
+        "rect": [
+          291,
+          1806,
+          232,
+          164
+        ]
+      },
+      {
+        "id": "pinkshoes",
+        "ar": "حذاء وردي طبي",
+        "en": "Pink medical shoes",
+        "image": "medical",
+        "rect": [
+          793,
+          1806,
+          255,
+          164
+        ]
+      },
+      {
+        "id": "bandage",
+        "ar": "لاصق جروح",
+        "en": "Bandage",
+        "image": "medical",
+        "rect": [
+          1069,
+          1806,
+          251,
+          164
+        ]
+      }
+    ]
+  },
+  {
+    "id": "singer",
+    "ar": "المغنّية",
+    "en": "Singer",
+    "benefitAr": "المغنّية تؤدّي الأغاني.",
+    "benefitEn": "A singer performs songs.",
+    "hero": "sister",
+    "atlas": "b",
+    "cell": 4,
+    "items": [
+      {
+        "id": "mic",
+        "ar": "ميكروفون",
+        "en": "Microphone",
+        "image": "music-tailor",
+        "rect": [
+          46,
+          1675,
+          207,
+          139
+        ]
+      },
+      {
+        "id": "singnotes",
+        "ar": "نغمات موسيقية",
+        "en": "Music notes",
+        "image": "music-tailor",
+        "rect": [
+          274,
+          1675,
+          192,
+          139
+        ]
+      },
+      {
+        "id": "singdress",
+        "ar": "فستان حفل",
+        "en": "Performance dress",
+        "image": "music-tailor",
+        "rect": [
+          487,
+          1675,
+          194,
+          139
+        ]
+      },
+      {
+        "id": "headband",
+        "ar": "ربطة شعر",
+        "en": "Headband",
+        "image": "music-tailor",
+        "rect": [
+          702,
+          1675,
+          198,
+          139
+        ]
+      },
+      {
+        "id": "earrings",
+        "ar": "أقراط",
+        "en": "Earrings",
+        "image": "music-tailor",
+        "rect": [
+          921,
+          1675,
+          189,
+          139
+        ]
+      },
+      {
+        "id": "sing shoes",
+        "ar": "حذاء حفل",
+        "en": "Performance shoes",
+        "image": "music-tailor",
+        "rect": [
+          1131,
+          1675,
+          190,
+          139
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tailor",
+    "ar": "الخيّاط",
+    "en": "Tailor",
+    "benefitAr": "الخيّاط يخيط الملابس ويصلحها.",
+    "benefitEn": "A tailor makes and repairs clothes.",
+    "hero": "brother",
+    "atlas": "b",
+    "cell": 5,
+    "items": [
+      {
+        "id": "machine",
+        "ar": "آلة خياطة",
+        "en": "Sewing machine",
+        "image": "music-tailor",
+        "rect": [
+          46,
+          1837,
+          207,
+          133
+        ]
+      },
+      {
+        "id": "tape",
+        "ar": "شريط قياس",
+        "en": "Measuring tape",
+        "image": "music-tailor",
+        "rect": [
+          274,
+          1837,
+          192,
+          133
+        ]
+      },
+      {
+        "id": "scissors",
+        "ar": "مقص",
+        "en": "Scissors",
+        "image": "music-tailor",
+        "rect": [
+          487,
+          1837,
+          194,
+          133
+        ]
+      },
+      {
+        "id": "fabric",
+        "ar": "قماش",
+        "en": "Fabric",
+        "image": "music-tailor",
+        "rect": [
+          702,
+          1837,
+          198,
+          133
+        ]
+      },
+      {
+        "id": "buttons",
+        "ar": "أزرار",
+        "en": "Buttons",
+        "image": "music-tailor",
+        "rect": [
+          921,
+          1837,
+          189,
+          133
+        ]
+      },
+      {
+        "id": "apron",
+        "ar": "مئزر الخيّاط",
+        "en": "Tailor apron",
+        "image": "music-tailor",
+        "rect": [
+          1131,
+          1837,
+          190,
+          133
+        ]
+      }
+    ]
+  }
+]

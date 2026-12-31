@@ -1,0 +1,10 @@
+[Unit]
+Description=Rahiq MySQL and optional local files backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/rahiq/backup.env
+ExecStart=/usr/local/sbin/rahiq-backup-mysql

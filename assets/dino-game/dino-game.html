@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🦕 Dinosaur Puzzle — Play and Download ZIP</title>
+<style>
+  body{font-family:'Tajawal',system-ui,sans-serif;background:#fff4d6;margin:0;padding:18px;color:#5b4030}
+  .wrap{max-width:820px;margin:auto}
+  h1{color:#e63946;text-align:center;margin:4px 0 2px;font-size:clamp(22px,4vw,30px);text-shadow:2px 2px 0 #ffd166}
+  .sub{text-align:center;color:#2d6a4f;font-weight:bold;margin:0 0 16px;font-size:15px}
+  .card{background:#fff;border:2px dashed #e0c9a6;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 4px 14px #0001}
+  .card h2{font-size:17px;margin:0 0 10px;color:#7f4f24}
+  .badge{display:inline-block;background:#e63946;color:#fff;font-size:12px;padding:2px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  @keyframes glowBtn{0%,100%{box-shadow:0 0 0 0 #e6394655,0 4px 0 #b51724}
+                     50%{box-shadow:0 0 0 12px #e6394600,0 4px 0 #b51724}}
+  @keyframes glowCard{0%,100%{border-color:#e63946;box-shadow:0 0 0 0 #e6394633,0 4px 14px #0001}
+                      50%{border-color:#2d6a4f;box-shadow:0 0 0 8px #2d6a4f22,0 6px 18px #0002}}
+  #tryBtn{display:block;width:100%;margin:0 0 12px;padding:14px 20px;font-size:18px;
+    border:0;border-radius:14px;cursor:pointer;font-family:inherit;font-weight:bold;color:#fff;
+    background:linear-gradient(90deg,#e63946,#f4a261,#2d6a4f);
+    animation:glowBtn 2.2s ease-in-out infinite;transition:.15s}
+  #tryBtn:hover{transform:translateY(-2px) scale(1.01)}
+  #tryBtn:active{transform:translateY(2px)}
+  #previewCard.highlight{animation:glowCard 1.6s ease 2}
+  iframe{width:100%;height:680px;border:1px solid #ead7b8;border-radius:14px;background:#fff9e6}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input[type=file]{padding:8px;border:2px dashed #2d6a4f;border-radius:10px;background:#f1faf3;color:#2d6a4f;font-family:inherit;cursor:pointer}
+  button.plain{border:0;border-radius:12px;padding:10px 18px;font-family:inherit;font-weight:bold;cursor:pointer;font-size:15px}
+  .dl{background:#e63946;color:#fff;padding:14px 26px;font-size:18px;width:100%;box-shadow:0 4px 0 #b51724}
+  .dl:active{transform:translateY(3px);box-shadow:0 1px 0 #b51724}
+  .mini{background:#2d6a4f;color:#fff;font-size:13px}
+  #status{font-size:14px;color:#2d6a4f;font-weight:bold}
+  #check{display:none;max-width:100%;border:1px solid #ddd;border-radius:10px;margin-top:10px}
+  .foot{text-align:center;font-size:13px;color:#8d7b68;margin-top:10px}
+</style></head>
+<body><div class="wrap">
+
+<h1>🦕 Match the Dinosaur Parts 🦖</h1>
+<p class="sub">Play now → Upload your own image (optional) → Download ZIP ⚙️</p>
+
+<div class="card" id="previewCard">
+  <button id="tryBtn">🎮 Play now (interactive preview)</button>
+  <h2><span class="badge">👀 Try now</span> Live preview — play now</h2>
+  <iframe id="preview" title="Game Preview"></iframe>
+</div>
+
+<div class="card">
+  <h2>🖼️ Upload your worksheet (optional — use your images in the preview and ZIP)</h2>
+  <div class="row"><input type="file" id="pic" accept="image/*"><span id="status">Using built-in illustrations ✨</span></div>
+  <img id="check" alt="Preview cuts">
+</div>
+
+<div class="card">
+  <h2>⬇️ Download package</h2>
+  <button class="plain dl" id="zipBtn">⬇️ Download dino-game.zip</button>
+  <div class="row" style="margin-top:10px;justify-content:center">
+    <button class="plain mini" id="singleBtn">📄 Download dino-game.html only</button>
+    <span id="zipInfo" style="font-size:13px;color:#8d7b68"></span></div></div>
+
+<p class="foot">🔒 Works offline — cropping and ZIP creation happen in your browser. Your image is not uploaded.</p>
+</div>
+
+<!-- ================== اللعبة النهائية ================== -->
+<template id="gameTpl">
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match the correct body to each dinosaur 🦕</title>
+<style>
+ *{box-sizing:border-box}
+ body{font-family:'Tajawal',system-ui,sans-serif;background:#fff9e6;text-align:center;padding:14px;margin:0}
+ h1{color:#e63946;margin:2px 0 6px;font-size:clamp(22px,4vw,32px);letter-spacing:.5px;text-shadow:2px 2px 0 #ffd166}
+ #hud{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:16px;font-weight:bold;color:#2d6a4f;background:#fff;border-radius:14px;padding:6px 14px;max-width:720px;margin:0 auto;box-shadow:0 2px 8px #0001}
+ #hud button{border:0;background:none;cursor:pointer;font-size:18px;font-family:inherit;padding:2px 5px}
+ #hud #lang{font-size:14px;color:#0077b6;font-weight:bold}
+ #hud #hintBtn{background:#ffd166;border-radius:8px;padding:2px 9px;color:#6b4e16;font-size:15px}
+ #pHold{color:#0b5fa5}
+ #msg{font-size:19px;font-weight:bold;min-height:30px;margin:8px 0 4px;color:#7f4f24}
+ #levels{display:flex;gap:8px;justify-content:center;margin:4px auto 8px;flex-wrap:wrap}
+ #levels button{border:2px solid #e0c9a6;background:#fff;color:#7f4f24;padding:6px 18px;border-radius:999px;cursor:pointer;font-weight:bold;font-size:15px;font-family:inherit;transition:.15s}
+ #levels button.on{background:#2d6a4f;border-color:#2d6a4f;color:#fff;box-shadow:0 3px 0 #1b4332}
+ .rule{display:none;max-width:700px;margin:0 auto 8px;border-radius:12px;padding:6px 12px;font-size:15px;font-weight:bold}
+ .rule.show{display:block}
+ #mediumRule{background:#eef7ff;border:2px solid #2e9be6;color:#0b5fa5}
+ #heroRule{background:#fff3d6;border:2px solid #f4a261;color:#9c4a1a}
+ .legend{display:none;max-width:700px;margin:0 auto 10px;background:#fff;border:1px dashed #e0c9a6;border-radius:12px;padding:6px 10px;font-size:13px;color:#7f4f24}
+ .legend.show{display:block}
+ #legLegend{border-color:#2e9be6;background:#f7fbff;color:#0b5fa5}
+ .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;direction:ltr}
+ .chip{width:36px;height:26px;border-radius:8px;cursor:pointer;border:2px solid #0002;box-shadow:0 2px 4px #0001;transition:.15s;display:grid;place-items:center;font-size:12px;color:#fff;text-shadow:0 1px 2px #0005}
+ .chip:hover{transform:scale(1.15)}
+ .chip.hi{transform:scale(1.18);box-shadow:0 0 0 3px #ffd166}
+ .chip.leg{width:56px;height:34px;background:#fff;border-width:2px}
+ .chip.leg svg{width:100%;height:100%;display:block}
+ .board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:700px;margin:auto;direction:ltr;background-size:100% 100%;background-position:center}
+ .slot{height:104px;border:3px dashed #b7a99a;border-radius:14px;display:grid;place-items:center;transition:.2s;cursor:pointer;user-select:none;position:relative;overflow:visible}
+ .slot.over{background:#d8f3dc !important;border-color:#2d6a4f;transform:scale(1.04)}
+ .slot .part,.slot .partStack{width:100%;height:100%;display:grid;place-items:center;transition:.25s}
+ .slot .part svg,.slot .part img,.partStack svg,.partStack img{width:100%;height:100%;object-fit:contain;display:block}
+ .partStack{position:relative}
+ .partStack .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+ .ghostChip{width:38px;height:38px;border-radius:50%;opacity:.25;border:3px dashed #9a8c7a;background:#d9cfc2}
+ .slot.two,.slot.three{background-image:repeating-linear-gradient(45deg,#00000006 0 8px,transparent 8px 16px)}
+ .slot.assembled{border-style:solid;border-color:#2d6a4f;background:#eefaf1 !important;cursor:zoom-in}
+ .slot.assembled:hover{transform:translateY(-2px);box-shadow:0 6px 14px #0002}
+ .slot.pop .part,.slot.pop .partStack{animation:pop .42s cubic-bezier(.2,1.5,.4,1)}
+ @keyframes pop{0%{transform:scale(.84)}60%{transform:scale(1.09)}100%{transform:scale(1)}}
+ .slot .okBadge{position:absolute;top:-9px;left:-9px;background:#2d6a4f;color:#fff;font-size:14px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:.25s;box-shadow:0 2px 6px #0002;z-index:2}
+ .slot.assembled .okBadge{opacity:1;transform:scale(1)}
+ .slot .cnt{position:absolute;top:-10px;right:-8px;background:#fff;border:2px solid #e0c9a6;color:#0b5fa5;font-size:12px;font-weight:bold;border-radius:999px;padding:1px 7px;opacity:0;z-index:2;white-space:nowrap}
+ .slot.two .cnt,.slot.three .cnt{opacity:1}
+ .slot .legMark{position:absolute;bottom:2px;right:5px;width:36px;height:22px;opacity:.8;pointer-events:none;z-index:1;transition:.25s}
+ .slot .legMark svg{width:100%;height:100%;display:block}
+ .slot.assembled .legMark{opacity:0}
+ .slot .dname{position:absolute;bottom:-19px;left:0;right:0;font-size:12px;color:#2d6a4f;font-weight:bold;opacity:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .slot.assembled .dname{opacity:1}
+ .tray{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:18px auto;max-width:700px;direction:ltr}
+ .head{--rot:0deg;position:relative;width:88px;height:78px;border-radius:14px;display:grid;place-items:center;cursor:grab;box-shadow:0 3px 8px #0002;transition:.15s;user-select:none;transform:rotate(var(--rot))}
+ .head:hover{transform:translateY(-3px) rotate(var(--rot))}
+ .head.picked{outline:4px solid #e63946;transform:scale(1.08) rotate(var(--rot))}
+ .head:active{cursor:grabbing}
+ .head svg,.head img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+ .head .tag{position:absolute;bottom:-16px;font-size:10px;font-weight:bold;color:#7f4f24;background:#fff;border:1px solid #e0c9a6;border-radius:6px;padding:0 5px}
+ .act{margin-top:12px;padding:9px 22px;font-size:16px;border:0;border-radius:12px;background:#e63946;color:#fff;cursor:pointer;font-weight:bold;box-shadow:0 3px 0 #b51724;font-family:inherit}
+ .act:active{transform:translateY(2px);box-shadow:0 1px 0 #b51724}
+ .act.verify{background:#2d6a4f;box-shadow:0 3px 0 #1b4332;margin-inline:6px}
+ #verifyBar{display:none;max-width:700px;margin:14px auto;background:#fff;border:2px solid #2d6a4f;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #0001}
+ #verifyBar.show{display:block}
+ #verifyBar h3{margin:0 0 10px;color:#2d6a4f;font-size:16px}
+ .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;direction:ltr}
+ .gcard{background:#f5fbf6;border:1px solid #cfe6d5;border-radius:12px;padding:4px 4px 6px;position:relative;cursor:zoom-in;transition:.15s}
+ .gcard:hover{transform:translateY(-3px);border-color:#2d6a4f;box-shadow:0 4px 10px #0002}
+ .gcard .gpart{height:92px;display:grid;place-items:center}
+ .gcard .gpart svg,.gcard .gpart img{width:100%;height:100%;object-fit:contain;display:block}
+ .gcard span{display:block;font-size:12px;color:#2d6a4f;font-weight:bold}
+ .gcard b{position:absolute;top:3px;left:3px;font-size:12px}
+ #zoom{display:none;position:fixed;inset:0;z-index:120;background:#1b2b22aa;backdrop-filter:blur(4px);padding:18px;place-items:center}
+ #zoom.show{display:grid}
+ .zbox{background:#fff9e6;border:4px solid #2d6a4f;border-radius:22px;max-width:560px;width:100%;padding:16px 20px 20px;position:relative;box-shadow:0 18px 50px #0004;animation:zin .25s cubic-bezier(.2,1.4,.4,1)}
+ @keyframes zin{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+ #zClose{position:absolute;top:10px;left:12px;background:#e63946;color:#fff;border:0;width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #b51724;font-family:inherit}
+ .zimg{height:min(58vh,380px);display:grid;place-items:center;margin:6px auto 4px}
+ .zimg svg,.zimg img{width:100%;height:100%;object-fit:contain;display:block}
+ .zname{font-size:26px;font-weight:bold;color:#2d6a4f;text-shadow:1px 1px 0 #d8f3dc}
+ .zhint{font-size:13px;color:#8d7b68;margin-top:6px}
+ .hint{font-size:13px;color:#8d7b68;margin-top:10px;max-width:700px;margin-inline:auto}
+ details#teacherBox{max-width:700px;margin:14px auto;text-align:right;background:#fff;border:1px dashed #d9c3a3;border-radius:12px;padding:8px 14px;font-size:14px;color:#6b5344}
+ details#teacherBox summary{cursor:pointer;font-weight:bold;color:#2d6a4f}
+ #teacherBox .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+ #teacherBox button{padding:5px 12px;border:0;border-radius:8px;cursor:pointer;background:#e63946;color:#fff;font-weight:bold;font-family:inherit}
+ #teacherBox select{padding:5px 8px;border:1px solid #d9c3a3;border-radius:8px;font-family:inherit}
+ #recStat,#voiceStat{font-size:13px;color:#8d7b68;margin-right:auto}
+ .pulse{animation:pulse 1.1s ease 2}
+ @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffd16600}50%{box-shadow:0 0 0 8px #ffd16688}}
+</style></head><body>
+<h1 id="title"></h1>
+<div id="hud">
+ <span id="hPts"></span><span id="pts">0</span><span id="hDone"></span><span id="done">0</span>/8
+ <span id="pHold" style="display:none">🧩 <span id="parts">0</span>/<span id="partMax">16</span></span>
+ <span id="hCombo"></span><span id="combo">1</span><span id="hTime"></span><span id="time">80</span><span id="sec"></span>
+ <button id="sound" title="Sound">🔊</button><button id="speakBtn" title="Name pronunciation">🗣️</button>
+ <button id="lang" title="Language">🌐 العربية</button><button id="hintBtn" title="Hint">💡 <span id="hints">0</span></button></div>
+<div id="msg"></div>
+<div id="levels"><button data-lv="easy">Beginner</button><button data-lv="medium" class="on">Intermediate</button><button data-lv="hero">🏆 Champion</button></div>
+<div class="rule" id="mediumRule"></div>
+<div class="legend" id="legLegend"><span id="legLegendTitle"></span><div class="chips" id="legChips"></div></div>
+<div class="rule" id="heroRule"></div>
+<div class="legend" id="colorLegend"><span id="legendTitle"></span><div class="chips" id="chips"></div></div>
+<div class="board" id="board"></div>
+<hr style="max-width:700px;border:1px dashed #e0c9a6">
+<div class="tray" id="tray"></div>
+<div><button class="act" id="again"></button><button class="act verify" id="verifyBtn"></button></div>
+<div id="verifyBar"><h3 id="verifyTitle"></h3><div class="gallery" id="gallery"></div></div>
+<div class="hint" id="note"></div>
+<details id="teacherBox"><summary>🎙️ Teacher voice settings (teacher only — saved with the file)</summary>
+ <div class="row"><label><span id="phraseLabel">Phrase:</span><select id="take">
+  <option value="1">1 — Well done!</option><option value="2">2 — Great work!</option><option value="3">3 — Amazing, keep going!</option>
+ </select></label><button id="recBtn">● Record</button><button id="playBtn">▶ Listen</button><button id="dlBtn">💾 Save file</button><span id="recStat">Ready</span></div>
+ <div id="voiceStat" style="margin-top:6px"></div></details>
+<div id="zoom" role="dialog" aria-modal="true"><div class="zbox">
+ <button id="zClose" title="Close">✕</button><div class="zimg" id="zImg"></div>
+ <div class="zname" id="zName"></div><div class="zhint" id="zHint"></div></div></div>
+
+<script>
+/* ================== الإعدادات ================== */
+const USE_MY_IMAGES    = false;
+const USE_WORKSHEET_BG = false;
+const DEFAULT_LEVEL    = 'medium';
+const __BLOBS = window.__BLOBS || {};
+const JOIN_OVERLAP = 0.22, JOIN_DX = 0.06;
+const HERO_PARTS = ['tail','torso','head'], HERO_SPLIT = [0.60,0.65];
+/* ============================================== */
+const dinos = [
+{id:'g',name:'Green',es:'Verde',color:'#3cb371',belly:'#d8f3dc',bg:'#e6f7ea',quad:false,leg:'2-wide',join:{cx:20,cy:32,s:.85},
+ tail:'<path d="M70 44 Q95 26 91 12 Q83 32 66 38Z" fill="#3cb371"/>',
+ pat:'<path d="M22 46l8 5M36 46l8 5M50 47l8 5" stroke="#e9fff0" stroke-width="4" stroke-linecap="round"/>',
+ hpat:'<path d="M34 30l7 4M47 28l7 4" stroke="#e9fff0" stroke-width="3" stroke-linecap="round"/>',
+ face:'<path d="M62 50l4 6 4-6 4 6 4-6" fill="#fff"/>',body:'body-green.png',head:'head-green.png'},
+{id:'o',name:'Orange',es:'Naranja',color:'#f28c38',belly:'#ffe0bd',bg:'#fff1e3',quad:true,leg:'4-short',join:{cx:20,cy:36,s:.85},
+ tail:'<path d="M72 48 Q95 44 96 56 Q84 52 70 54Z" fill="#f28c38"/>',
+ pat:'<circle cx="34" cy="38" r="3" fill="#c85a17"/><circle cx="48" cy="34" r="3.5" fill="#c85a17"/><circle cx="58" cy="42" r="3" fill="#c85a17"/>',
+ hpat:'<circle cx="40" cy="26" r="2.5" fill="#c85a17"/>',
+ horn:'<path d="M24 34Q14 20 20 13Q30 21 36 30Z M38 28Q35 12 43 10Q48 20 48 28Z M51 28Q57 12 65 16Q61 24 57 30Z" fill="#fff3df" stroke="#c85a17" stroke-width="1.5"/>',
+ face:'<path d="M66 48q6 3 10 0" stroke="#c85a17" stroke-width="2" fill="none"/>',body:'body-orange.png',head:'head-orange.png'},
+{id:'b',name:'The blue one with the long neck',es:'Azul',color:'#2e9be6',belly:'#fff3d6',bg:'#e3f4ff',quad:true,leg:'4-spread',join:{cx:26,cy:20,s:.80},
+ tail:'<path d="M72 50 Q96 54 94 62 Q82 56 70 56Z" fill="#2e9be6"/>',
+ pat:'<circle cx="36" cy="38" r="3" fill="#0b5fa5"/><circle cx="50" cy="34" r="3" fill="#0b5fa5"/><circle cx="58" cy="44" r="2.5" fill="#0b5fa5"/>',
+ neck:'<path d="M44 48 L40 80 L58 80 L60 48Z" fill="#2e9be6"/><path d="M49 50 L47 80 L53 80 L54 50Z" fill="#fff3d6"/>',
+ hpat:'<circle cx="68" cy="42" r="2" fill="#0b5fa5"/>',body:'body-blue.png',head:'head-blue.png'},
+{id:'y',name:'Yellow with plates',es:'Amarillo',color:'#f7c948',belly:'#fff3c4',bg:'#fff8dc',quad:true,leg:'4-thick',join:{cx:20,cy:34,s:.85},
+ tail:'<path d="M72 48 Q95 48 98 58 Q84 54 70 54Z" fill="#f7c948"/><path d="M88 50l7 3-5 5Z" fill="#e63946"/>',
+ plates:'<path d="M22 28l6-14 8 12 8-15 8 14 8-12 6 13Z" fill="#e63946"/>',
+ pat:'<circle cx="36" cy="46" r="2.5" fill="#e09f1f"/><circle cx="50" cy="44" r="2.5" fill="#e09f1f"/><circle cx="60" cy="48" r="2.5" fill="#e09f1f"/>',
+ hplates:'<path d="M30 24l5-11 7 9 7-11 7 10Z" fill="#e63946"/>',face:'<circle cx="76" cy="46" r="2" fill="#b87d14"/>',
+ body:'body-yellow.png',head:'head-yellow.png'},
+{id:'p',name:'Purple with stripes',es:'Morado',color:'#9b5de5',belly:'#e0c3fc',bg:'#f3e8ff',quad:false,leg:'2-curve',join:{cx:20,cy:30,s:.85},
+ tail:'<path d="M72 46 Q95 34 93 46 Q82 48 70 52Z" fill="#9b5de5"/>',
+ pat:'<path d="M30 34l6 14M44 32l6 14M58 34l6 14" stroke="#6a1fb5" stroke-width="4" stroke-linecap="round"/>',
+ neck:'<path d="M42 48 Q32 64 38 80 L54 80 Q48 62 58 48Z" fill="#9b5de5"/>',
+ hpat:'<path d="M34 28l6 14M48 26l6 14" stroke="#6a1fb5" stroke-width="3.5" stroke-linecap="round"/>',
+ face:'<circle cx="70" cy="44" r="2.2" fill="#4a148c"/>',body:'body-purple.png',head:'head-purple.png'},
+{id:'r',name:'The red one with spikes',es:'Rojo',color:'#e63946',belly:'#ffd6c9',bg:'#ffeaea',quad:true,leg:'4-club',join:{cx:20,cy:34,s:.85},
+ tail:'<path d="M72 50 Q96 46 96 58 Q84 54 70 56Z" fill="#e63946"/><circle cx="94" cy="56" r="6" fill="#f4e2c8"/>',
+ plates:'<path d="M20 30l5-11 7 10 7-12 7 11 7-10 6 11Z" fill="#f4e2c8"/>',
+ pat:'<circle cx="34" cy="44" r="3.5" fill="#f4e2c8"/><circle cx="48" cy="42" r="3.5" fill="#f4e2c8"/><circle cx="60" cy="46" r="3.5" fill="#f4e2c8"/>',
+ hplates:'<path d="M28 24l4-11 7 9 7-11 6 10Z" fill="#f4e2c8"/>',
+ hpat:'<circle cx="38" cy="26" r="3" fill="#f4e2c8"/><circle cx="50" cy="24" r="3" fill="#f4e2c8"/>',
+ face:'<path d="M70 48l8 4-8 4Z" fill="#f4e2c8"/>',body:'body-red.png',head:'head-red.png'},
+{id:'c',name:'Sky blue with a sail',es:'Celeste',color:'#00b4d8',belly:'#d8f3ff',bg:'#e0f7ff',quad:false,leg:'2-slim',join:{cx:20,cy:32,s:.85},
+ tail:'<path d="M72 48 Q96 40 97 52 Q84 50 70 54Z" fill="#00b4d8"/>',
+ sail:'<path d="M32 28 Q52 -4 72 26Z" fill="#f77f00"/><path d="M39 26 Q52 4 66 24" stroke="#fcbf49" stroke-width="2" fill="none"/>',
+ hplates:'<path d="M36 22 Q52 2 66 22Z" fill="#f77f00"/>',face:'<path d="M64 50l3 5 3-5 3 5" fill="#fff"/>',
+ body:'body-teal.png',head:'head-teal.png'},
+{id:'n',name:'Brown with dots',es:'Marrón',color:'#8d7b68',belly:'#d7ccc8',bg:'#f0ebe6',quad:true,leg:'4-dots',join:{cx:20,cy:36,s:.85},
+ tail:'<path d="M72 50 Q96 52 95 62 Q82 56 70 56Z" fill="#8d7b68"/>',
+ pat:'<circle cx="34" cy="38" r="3" fill="#efe5d5"/><circle cx="48" cy="34" r="3" fill="#efe5d5"/><circle cx="58" cy="44" r="3" fill="#efe5d5"/><circle cx="42" cy="48" r="2.5" fill="#efe5d5"/>',
+ hpat:'<circle cx="40" cy="26" r="2.8" fill="#efe5d5"/><circle cx="52" cy="24" r="2.8" fill="#efe5d5"/>',
+ face:'<circle cx="76" cy="46" r="2" fill="#5d4c3c"/>',body:'body-brown.png',head:'head-brown.png'}
+];
+const I18N={
+ en:{title:'🦕 Match the right body to each dinosaur 🦖',hint:'🦕 Beginner: Match the head by color… then move on to Intermediate and Champion 👆',
+  mediumHint:'🦵 Medium: Drag the body and head (two separate parts)… Match the color and legs 👆',
+  heroHint:'🎨 Drag the three pieces… or tap a piece, then tap its card 👆',
+  hPts:'⭐ ',hDone:'✅ ',hCombo:'🔥 ',hTime:'⏱️ ',sec:'s',again:'🔄 Play again',
+  verify:'👀 Check all dinosaurs',verifyTitle:'👀 All the dinosaurs — in the same order as the worksheet ✅',
+  zoomHint:'Tap anywhere or press Esc to close • 🔍 Tap any dinosaur to zoom in',
+  speakOn:'🗣️ Name pronunciation is on',speakOff:'🤫 Name pronunciation is muted',
+  tagBody:'Body',tagHead:'Head',tagTail:'Tail',tagTorso:'Torso',
+  mediumRule:'🦵 Medium: 16 pieces (8 bodies + 8 heads)… Match the two parts by color + leg shape 🎨🦵',
+  legLegendTitle:'Legs board — Compare the shape of the legs before assembly:',
+  legClick:'🦵 Legs',legCompare:'— Compare it with the object you chose.',
+  heroRule:'🎨 Hero: Put together 3 pieces (tail + body + head)… Match the color and tail',
+  legendTitle:'Color palette — tap a color to highlight its parts:',
+  mediumPartDone:'Piece placed! 🧩 Put the other part together 💪',heroPartDone:'Piece placed! 🧩 Complete all three parts 💪',dup:'This part is already assembled 🧩',
+  lv:{easy:'Beginner',medium:'Medium',hero:'🏆 Champion'},
+  ok:['Well done! 🎉','Awesome! 🔥','Amazing! ⭐','You’re a champ! 🏆'],
+  bad:'That’s not its color... Try again 🎨🤔',badLeg:'Watch the legs! Match their color and shape 🎨🦵',
+  win:'🏆 You won! You put together all the dinosaurs!',lose:'⏰ Time’s up! Try again 💪',
+  pick:'Now tap the matching card 👆',choose:'Choose a part first 🙂',
+  noHint:'No hints in this level 🏆',hintWord:'Hint 💡',
+  recStart:'Recording… Tap Stop',recDone:'✅ Recorded! Listen, then save the file.',
+  recErr:'⚠️ Recording isn’t supported or permission was denied',voiceOn:'🎙️ Teacher voice is on.',voiceOff:'🔔 The built-in “Bravo” tune will be used',
+  notePreview:'💡 Preview with the built-in illustrations… upload your worksheet on the setup page to switch to your own photos.',
+  noteImages:'🖼️ Your photos are on — compare the legs 🦵🎨 and tap to zoom 🔍'},
+ ar:{title:'🦕 ركّب الجسم الصحيح لكل ديناصور',hint:'طابق الرأس حسب اللون',mediumHint:'اسحب الجسم والرأس وطابق اللون والأرجل',heroHint:'ركّب القطع الثلاث',hPts:'⭐ ',hDone:'✅ ',hCombo:'🔥 ',hTime:'⏱️ ',sec:'ث',again:'🔄 العب مجدداً',verify:'👀 تحقق من الجميع',verifyTitle:'الديناصورات المكتملة',zoomHint:'اضغط للإغلاق',speakOn:'النطق مفعّل',speakOff:'النطق متوقف',tagBody:'جسم',tagHead:'رأس',tagTail:'ذيل',tagTorso:'جذع',mediumRule:'طابق الجسم والرأس واللون والأرجل',legLegendTitle:'قارن شكل الأرجل',legClick:'أرجل ',legCompare:' — قارنها بالجسم',heroRule:'ركّب الذيل والجذع والرأس',legendTitle:'لوحة الألوان',mediumPartDone:'أحسنت! ركّب القطعة الأخرى',heroPartDone:'أكمل القطع الثلاث',dup:'مركّب بالفعل',lv:{easy:'مبتدئ',medium:'متوسط',hero:'🏆 بطل'},ok:['أحسنت!','رائع!','مذهل!','بطل!'],bad:'ليس هذا لونه — حاول مجدداً',badLeg:'انتبه للأرجل',win:'فزت! ركّبت كل الديناصورات!',lose:'انتهى الوقت! حاول مجدداً',pick:'اضغط البطاقة المطابقة',choose:'اختر قطعة أولاً',noHint:'لا تلميحات',hintWord:'تلميح',recStart:'جاري التسجيل',recDone:'تم التسجيل',recErr:'تعذّر التسجيل',voiceOn:'صوت المعلم مفعّل',voiceOff:'سيُستخدم الصوت المدمج',notePreview:'قارن القطع والألوان',noteImages:'قارن الأرجل والألوان'}
+};
+let LANG='en',speakOn=true,bravoTimer=null;
+const dName=d=>LANG==='en'?d.name:({g:'الأخضر',o:'البرتقالي',b:'الأزرق طويل العنق',y:'الأصفر ذو الصفائح',p:'البنفسجي المخطط',r:'الأحمر الشائك',c:'السماوي ذو الشراع',n:'البني المنقط'})[d.id];
+const partLabel=p=>({body:I18N[LANG].tagBody,head:I18N[LANG].tagHead,tail:I18N[LANG].tagTail,torso:I18N[LANG].tagTorso})[p]||p;
+
+/* ================== الرسومات + الأرجل المميّزة ================== */
+function svgWrap(inner,vb='-26 -18 132 100'){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox',vb);s.innerHTML=inner;return s;}
+function tailOnly(d){return d.tail||'';}
+function dorsalFrag(d){return (d.plates||'')+(d.sail||'');}
+function legsFrag(d){
+ const c=d.color, k=d.leg;
+ if(k==='2-wide') return `<rect x="20" y="52" width="13" height="22" rx="6" fill="${c}"/><rect x="56" y="52" width="13" height="22" rx="6" fill="${c}"/><path d="M17 73h19M53 73h19" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+ if(k==='2-curve') return `<path d="M24 52 q-4 12 2 22 h11 q-3-10 2-22Z" fill="${c}"/><path d="M52 52 q-4 12 2 22 h11 q-3-10 2-22Z" fill="${c}"/>`;
+ if(k==='2-slim') return `<rect x="26" y="52" width="10" height="22" rx="5" fill="${c}"/><rect x="54" y="52" width="10" height="22" rx="5" fill="${c}"/>`;
+ if(k==='4-short') return `<rect x="16" y="54" width="11" height="20" rx="5" fill="${c}"/><rect x="32" y="55" width="10" height="19" rx="5" fill="${c}" opacity=".9"/><rect x="52" y="55" width="10" height="19" rx="5" fill="${c}" opacity=".9"/><rect x="66" y="54" width="11" height="20" rx="5" fill="${c}"/>`;
+ if(k==='4-thick') return `<rect x="14" y="52" width="14" height="22" rx="5" fill="${c}"/><rect x="30" y="54" width="12" height="20" rx="5" fill="${c}" opacity=".9"/><rect x="50" y="54" width="12" height="20" rx="5" fill="${c}" opacity=".9"/><rect x="66" y="52" width="14" height="22" rx="5" fill="${c}"/>`;
+ if(k==='4-spread') return `<rect x="12" y="52" width="11" height="22" rx="5" fill="${c}"/><rect x="30" y="54" width="10" height="20" rx="5" fill="${c}" opacity=".9"/><rect x="54" y="54" width="10" height="20" rx="5" fill="${c}" opacity=".9"/><rect x="70" y="52" width="11" height="22" rx="5" fill="${c}"/>`;
+ if(k==='4-club') return `<rect x="16" y="54" width="11" height="19" rx="5" fill="${c}"/><rect x="32" y="55" width="10" height="18" rx="5" fill="${c}" opacity=".9"/><rect x="52" y="55" width="10" height="18" rx="5" fill="${c}" opacity=".9"/><rect x="66" y="54" width="11" height="19" rx="5" fill="${c}"/><circle cx="21" cy="73" r="4" fill="#f4e2c8"/><circle cx="37" cy="73" r="3.5" fill="#f4e2c8"/><circle cx="57" cy="73" r="3.5" fill="#f4e2c8"/><circle cx="71" cy="73" r="4" fill="#f4e2c8"/>`;
+ if(k==='4-dots') return `<rect x="16" y="54" width="11" height="20" rx="5" fill="${c}"/><rect x="32" y="55" width="10" height="19" rx="5" fill="${c}" opacity=".9"/><rect x="52" y="55" width="10" height="19" rx="5" fill="${c}" opacity=".9"/><rect x="66" y="54" width="11" height="20" rx="5" fill="${c}"/><circle cx="21" cy="64" r="2" fill="#efe5d5"/><circle cx="37" cy="65" r="2" fill="#efe5d5"/><circle cx="57" cy="65" r="2" fill="#efe5d5"/><circle cx="71" cy="64" r="2" fill="#efe5d5"/>`;
+ return `<rect x="24" y="52" width="13" height="22" rx="6" fill="${c}"/><rect x="52" y="52" width="13" height="22" rx="6" fill="${c}"/>`;
+}
+function torsoBase(d){
+ return `<ellipse cx="48" cy="46" rx="32" ry="20" fill="${d.color}"/><ellipse cx="44" cy="52" rx="20" ry="10" fill="${d.belly}"/>${legsFrag(d)}${d.pat||''}<ellipse cx="50" cy="73" rx="40" ry="5" fill="#8fd694" opacity=".6"/>`;
+}
+function torsoFrag(d){return dorsalFrag(d)+torsoBase(d);}
+function bodyInner(d){return tailOnly(d)+torsoFrag(d);}
+function headInner(d){
+ return `${d.neck||''}${d.horn||''}${d.hplates||''}<ellipse cx="50" cy="42" rx="26" ry="19" fill="${d.color}"/><ellipse cx="70" cy="46" rx="13" ry="9" fill="${d.color}"/>${d.face||''}<circle cx="58" cy="36" r="5" fill="#fff"/><circle cx="60" cy="36" r="2.5" fill="#222"/>${d.hpat||''}`;
+}
+function headFrag(d){const j=d.join||{cx:20,cy:34,s:.85};const tx=j.cx+50*j.s,ty=j.cy-42*j.s;
+ return `<g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)}) scale(${(-j.s).toFixed(2)},${j.s})">${headInner(d)}</g>`;}
+function fragOf(d,part){return part==='tail'?tailOnly(d):part==='torso'?torsoFrag(d):headFrag(d);}
+function svgNode(kind,d){return svgWrap(kind==='body'?bodyInner(d):headInner(d));}
+function assembledNode(d){return svgWrap(bodyInner(d)+headFrag(d));}
+function partsNode(d,set){let s='';if(set.has('tail'))s+=tailOnly(d);if(set.has('torso'))s+=torsoFrag(d);if(set.has('head'))s+=headFrag(d);return svgWrap(s);}
+function legsIcon(d){return svgWrap(legsFrag(d)+`<path d="M8 76h88" stroke="#0002" stroke-width="2"/>`,'8 46 88 34');}
+
+const asmCache={},heroCache={};
+function imgSrc(f){return __BLOBS[f]||('assets/'+f);}
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+function prebuildAssembled(){
+ if(!USE_MY_IMAGES)return;
+ dinos.forEach(async d=>{if(asmCache[d.id])return;try{
+  const [b,h]=await Promise.all([loadImg(imgSrc(d.body)),loadImg(imgSrc(d.head))]);
+  const dx=Math.round(b.naturalWidth*JOIN_DX),ov=Math.round(h.naturalHeight*JOIN_OVERLAP);
+  const c=document.createElement('canvas');c.width=b.naturalWidth+dx;c.height=h.naturalHeight+b.naturalHeight-ov;
+  const x=c.getContext('2d');x.drawImage(h,0,0);x.drawImage(b,dx,h.naturalHeight-ov);
+  asmCache[d.id]=c.toDataURL('image/png');refreshAssembled();}catch(e){}});
+}
+function sliceImg(src,keepLeft){return loadImg(src).then(img=>{
+ const W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d');x.drawImage(img,0,0);const [c0,c1]=HERO_SPLIT;
+ if(keepLeft)x.clearRect(Math.round(W*c1),0,W,H);else x.clearRect(0,0,Math.round(W*c0),H);
+ return c;});}
+function prebuildHeroAssets(){
+ if(!USE_MY_IMAGES)return;
+ dinos.forEach(async d=>{if(heroCache[d.id])return;try{
+  const [b,h,torsoC,tailC]=await Promise.all([loadImg(imgSrc(d.body)),loadImg(imgSrc(d.head)),
+   sliceImg(imgSrc(d.body),true),sliceImg(imgSrc(d.body),false)]);
+  const dx=Math.round(b.naturalWidth*JOIN_DX),ov=Math.round(h.naturalHeight*JOIN_OVERLAP);
+  const CW=b.naturalWidth+dx,CH=h.naturalHeight+b.naturalHeight-ov,by=h.naturalHeight-ov,out={};
+  for(const [part,src] of [['head',h],['tail',tailC],['torso',torsoC]]){
+   const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');
+   if(part==='head')x.drawImage(src,0,0);else x.drawImage(src,dx,by);
+   out[part]=c.toDataURL('image/png');}
+  const full=document.createElement('canvas');full.width=CW;full.height=CH;const fx=full.getContext('2d');
+  fx.drawImage(h,0,0);fx.drawImage(tailC,dx,by);fx.drawImage(torsoC,dx,by);
+  asmCache[d.id]=full.toDataURL('image/png');heroCache[d.id]=out;refreshPieces();refreshAssembled();}catch(e){}});
+}
+function assembledVisual(d){if(USE_MY_IMAGES&&asmCache[d.id]){const im=document.createElement('img');im.src=asmCache[d.id];im.alt=dName(d);return im;}return assembledNode(d);}
+function pieceVisual(d,part){if(USE_MY_IMAGES&&heroCache[d.id]?.[part]){const im=document.createElement('img');im.src=heroCache[d.id][part];im.alt=dName(d);return im;}return svgWrap(fragOf(d,part));}
+function visual(kind,d,force=false){
+ if(kind==='body'&&USE_WORKSHEET_BG&&!force){const sp=document.createElement('div');sp.style.height='100%';return sp;}
+ if(USE_MY_IMAGES){const im=document.createElement('img');im.src=imgSrc(kind==='body'?d.body:d.head);im.alt=dName(d);im.onerror=()=>im.replaceWith(svgNode(kind,d));return im;}
+ return svgNode(kind,d);
+}
+function mediumSlotVisual(d,set){
+ if(set.size>=2)return assembledVisual(d);
+ const kind=set.has('body')?'body':'head';
+ if(USE_MY_IMAGES){const im=document.createElement('img');im.src=imgSrc(kind==='body'?d.body:d.head);im.alt=dName(d);return im;}
+ return svgNode(kind,d);
+}
+function renderMediumSlot(s,d){const st=s.querySelector('.partStack');st.innerHTML='';const set=placed2[d.id]||new Set();
+ if(!set.size){const g=document.createElement('div');g.className='ghostChip';st.appendChild(g);return;}
+ st.appendChild(mediumSlotVisual(d,set));}
+function renderSlotParts(s,d){const st=s.querySelector('.partStack');st.innerHTML='';const set=placed[d.id]||new Set();
+ if(!set.size){const g=document.createElement('div');g.className='ghostChip';st.appendChild(g);return;}
+ if(USE_MY_IMAGES&&heroCache[d.id])HERO_PARTS.forEach(p=>{if(!set.has(p))return;
+  const im=document.createElement('img');im.className='layer';im.src=heroCache[d.id][p];im.alt=dName(d);st.appendChild(im);});
+ else st.appendChild(partsNode(d,set));}
+
+/* ================== الصوت + نطق الاسم ================== */
+let ac,muted=false;
+function tone(f,t,dur=.14,type='sine'){if(muted)return;
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(.001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.16,ac.currentTime+t+.02);
+ g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+dur);
+ o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+dur+.02);}
+const bravo=()=>{tone(523,0);tone(659,.11);tone(784,.22);tone(1046,.34,.30,'triangle');};
+const oops=()=>{tone(220,0,.16,'triangle');tone(185,.12,.18,'triangle');};
+addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}},{once:true});
+function stopSpeaking(){try{speechSynthesis.cancel();}catch(e){}}
+function speakName(d){if(muted||!speakOn)return;stopSpeaking();
+ if('speechSynthesis' in window)try{const u=new SpeechSynthesisUtterance(dName(d));const w=LANG==='ar'?'ar':'en';
+  u.lang=LANG==='ar'?'ar-SA':'en-US';u.rate=.9;u.pitch=1.06;
+  const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(w));if(v)u.voice=v;
+  speechSynthesis.speak(u);return;}catch(e){}
+ tone(587,0,.09);tone(740,.09,.10);}
+document.getElementById('speakBtn').onclick=e=>{speakOn=!speakOn;e.target.textContent=speakOn?'🗣️':'🤫';
+ e.target.title=speakOn?I18N[LANG].speakOn:I18N[LANG].speakOff;if(!speakOn)stopSpeaking();};
+
+function confetti(){const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:99';
+ c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
+ const x=c.getContext('2d'),cols=['#e63946','#f4a261','#2a9d8f','#e9c46a','#9b5de5','#0077b6'];
+ const p=Array.from({length:130},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height,w:6+Math.random()*8,h:8+Math.random()*6,
+  vy:2+Math.random()*4,vx:(Math.random()-.5)*2,r:Math.random()*6,vr:(Math.random()-.5)*.2,col:cols[(Math.random()*cols.length)|0]}));
+ let n=0;(function loop(){x.clearRect(0,0,c.width,c.height);
+  p.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.r+=q.vr;x.save();x.translate(q.x,q.y);x.rotate(q.r);
+   x.fillStyle=q.col;x.fillRect(-q.w/2,-q.h/2,q.w,q.h);x.restore();});
+  if(++n<180)requestAnimationFrame(loop);else c.remove();})();}
+
+/* ================== المستويات + الحالة ================== */
+const LEVELS={
+ easy:{time:90,rot:0,hints:3,penalty:0,maxCombo:2,tray:'head'},
+ medium:{time:80,rot:[6,16],hints:0,penalty:1,maxCombo:3,tray:'body+head'}, // 🦵 اللون + الأرجل
+ hero:{time:120,rot:[10,30],hints:0,penalty:2,maxCombo:4,tray:'3parts'}
+};
+let LEVEL=DEFAULT_LEVEL,score=0,pts=0,combo=1,time=80,finished=false,
+ selected=null,hintsLeft=0,timerId=null,voiceCache={},placed={},placed2={},partsDone=0;
+const board=document.getElementById('board'),tray=document.getElementById('tray'),
+ ptsEl=document.getElementById('pts'),doneEl=document.getElementById('done'),
+ comboEl=document.getElementById('combo'),timeEl=document.getElementById('time'),
+ msg=document.getElementById('msg'),verifyBar=document.getElementById('verifyBar'),
+ gallery=document.getElementById('gallery'),zoomEl=document.getElementById('zoom');
+
+/* 🔍 تكبير */
+function openZoom(d){const zi=document.getElementById('zImg');zi.innerHTML='';zi.appendChild(assembledVisual(d));
+ const zn=document.getElementById('zName');zn.textContent='✅ '+dName(d);zn.dataset.id=d.id;
+ document.getElementById('zHint').textContent=I18N[LANG].zoomHint;zoomEl.classList.add('show');speakName(d);}
+function closeZoom(){zoomEl.classList.remove('show');stopSpeaking();}
+document.getElementById('zClose').onclick=closeZoom;
+zoomEl.onclick=e=>{if(e.target===zoomEl||e.target.classList.contains('zbox'))closeZoom();};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom();});
+
+/* 🦵 لوحة الأرجل (متوسط) */
+function buildLegLegend(){const box=document.getElementById('legChips');box.innerHTML='';
+ dinos.forEach(d=>{const c=document.createElement('div');c.className='chip leg';c.style.borderColor=d.color;c.title=dName(d);
+  c.appendChild(legsIcon(d));
+  c.onclick=()=>{c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse');
+   tray.querySelectorAll(`.head[data-id="${d.id}"]`).forEach(p=>{p.classList.remove('pulse');void p.offsetWidth;p.classList.add('pulse');});
+   msg.textContent=I18N[LANG].legClick+dName(d)+I18N[LANG].legCompare;tone(660,0,.07);};
+  box.appendChild(c);});}
+/* 🎨 لوحة الألوان (بطل) */
+function buildColorLegend(){const box=document.getElementById('chips');box.innerHTML='';
+ dinos.forEach(d=>{const c=document.createElement('div');c.className='chip';c.style.background=d.color;c.title=dName(d);c.textContent='●';
+  c.onclick=()=>{box.querySelectorAll('.chip').forEach(x=>x.classList.remove('hi'));c.classList.add('hi');
+   tray.querySelectorAll(`.head[data-id="${d.id}"]`).forEach(p=>{p.classList.remove('pulse');void p.offsetWidth;p.classList.add('pulse');});
+   msg.textContent='🎨 '+dName(d);};box.appendChild(c);});}
+
+/* 🎙️ صوت المعلّم */
+function voiceNames(i){return i===1?['teacher-1.webm','teacher-1.m4a','teacher-1.mp3','teacher-bravo.webm','teacher-bravo.m4a','teacher-bravo.mp3']:[`teacher-${i}.webm`,`teacher-${i}.m4a`,`teacher-${i}.mp3`];}
+function probeVoice(i){return new Promise(res=>{const list=voiceNames(i);let k=0;
+ function next(){
+  if(k>=list.length){res(null);return;}
+  const a=new Audio();
+  let settled=false;
+  function settle(ok){if(settled)return;settled=true;clearTimeout(timeout);a.removeEventListener('canplay',success);a.removeEventListener('error',fail);if(ok)res(a);else next();}
+  function success(){settle(true);}
+  function fail(){settle(false);}
+  const timeout=setTimeout(fail,2500);
+  a.addEventListener('canplay',success,{once:true});a.addEventListener('error',fail,{once:true});
+  a.preload='auto';a.src=list[k++];
+ }
+ next();
+});}
+// The embedded game ships without optional teacher recordings.
+if(!window.__RAHIQ_EMBEDDED)Promise.all([1,2,3].map(probeVoice)).then(arr=>{arr.forEach((a,i)=>{if(a)voiceCache[i+1]=a;});updateVoiceStat();}).catch(()=>updateVoiceStat());
+function updateVoiceStat(){document.getElementById('voiceStat').textContent=Object.keys(voiceCache).length?I18N[LANG].voiceOn:I18N[LANG].voiceOff;}
+function speakBravo(sc){if(muted)return;const i=((sc-1)%3)+1,a=voiceCache[i]||voiceCache[1];
+ if(a){try{a.currentTime=0;a.playbackRate=1+(combo-1)*0.04;Promise.resolve(a.play()).catch(()=>bravo());return;}catch(e){}}bravo();}
+let mediaRec=null,chunks=[],lastUrl=null,lastExt='webm',lastTake=1;
+const takeSel=document.getElementById('take'),recStat=document.getElementById('recStat');
+document.getElementById('recBtn').onclick=async()=>{
+ if(mediaRec&&mediaRec.state==='recording'){mediaRec.stop();return;}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){recStat.textContent=I18N[LANG].recErr;return;}
+ let stream;const take=+takeSel.value;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  chunks=[];mediaRec=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+  mediaRec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  mediaRec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());lastExt=mediaRec.mimeType.includes('mp4')?'m4a':'webm';
+   const blob=new Blob(chunks,{type:mediaRec.mimeType||'audio/webm'});
+   if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(blob);lastTake=take;
+   voiceCache[take]=new Audio(lastUrl);
+   document.getElementById('recBtn').textContent=LANG==='ar'?'● تسجيل':'● Record';recStat.textContent=I18N[LANG].recDone+` (teacher-${lastTake}.${lastExt})`;updateVoiceStat();};
+  mediaRec.start();recStat.textContent=I18N[LANG].recStart;document.getElementById('recBtn').textContent=LANG==='ar'?'⏹ إيقاف':'⏹ Stop';
+ }catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());recStat.textContent=I18N[LANG].recErr;}
+};
+document.getElementById('playBtn').onclick=()=>{const a=voiceCache[+takeSel.value];if(a){try{a.currentTime=0;Promise.resolve(a.play()).catch(()=>{recStat.textContent=I18N[LANG].recErr;});}catch(e){recStat.textContent=I18N[LANG].recErr;}}else recStat.textContent='🎙️';};
+document.getElementById('dlBtn').onclick=()=>{if(!lastUrl)return recStat.textContent='🎙️';
+ const a=document.createElement('a');a.href=lastUrl;a.download=`teacher-${lastTake}.${lastExt}`;a.click();};
+
+/* 👀 معرض التحقّق */
+function renderGallery(){gallery.innerHTML='';dinos.forEach(d=>{
+ const card=document.createElement('div');card.className='gcard';
+ const part=document.createElement('div');part.className='gpart';part.appendChild(assembledVisual(d));
+ const b=document.createElement('b');b.textContent='✅';const nm=document.createElement('span');nm.textContent=dName(d);
+ card.append(b,part,nm);card.onclick=()=>openZoom(d);gallery.appendChild(card);});}
+function showVerify(){renderGallery();verifyBar.classList.add('show');}
+function refreshAssembled(){
+ if(LEVEL==='hero')board.querySelectorAll('.slot.three').forEach(s=>renderSlotParts(s,dinos.find(x=>x.id===s.dataset.id)));
+ else if(LEVEL==='medium')board.querySelectorAll('.slot.two').forEach(s=>renderMediumSlot(s,dinos.find(x=>x.id===s.dataset.id)));
+ else board.querySelectorAll('.slot.assembled').forEach(s=>{const d=dinos.find(x=>x.id===s.dataset.id);
+  const p=s.querySelector('.part');p.innerHTML='';p.appendChild(assembledVisual(d));});
+ if(verifyBar.classList.contains('show'))renderGallery();
+ if(zoomEl.classList.contains('show')){const id=document.getElementById('zName').dataset.id;if(id)openZoom(dinos.find(x=>x.id===id));}
+}
+function refreshPieces(){if(LEVEL!=='hero')return;
+ tray.querySelectorAll('.head[data-part]').forEach(h=>{const d=dinos.find(x=>x.id===h.dataset.id);
+  const old=h.querySelector('svg,img');if(old)old.replaceWith(pieceVisual(d,h.dataset.part));});}
+
+/* 🧩 المطابقة */
+function shake(el){el.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}],{duration:240});}
+function clearPicked(){tray.querySelectorAll('.head').forEach(x=>x.classList.remove('picked'));selected=null;}
+function wrong(slot){combo=1;comboEl.textContent=1;time=Math.max(0,time-LEVELS[LEVEL].penalty);timeEl.textContent=time;
+ clearTimeout(bravoTimer);stopSpeaking();oops();shake(slot);
+ msg.textContent=LEVEL==='easy'?I18N[LANG].bad:I18N[LANG].badLeg;
+ if(time<=0){finished=true;clearInterval(timerId);msg.textContent=I18N[LANG].lose;}}
+function completeOne(d){selected=null;score++;pts+=10*combo;combo=Math.min(combo+1,LEVELS[LEVEL].maxCombo);
+ ptsEl.textContent=pts;doneEl.textContent=score;comboEl.textContent=combo;
+ msg.textContent=I18N[LANG].ok[Math.min(score-1,3)];speakName(d);
+ clearTimeout(bravoTimer);bravoTimer=setTimeout(()=>speakBravo(score),700);
+ if(score===8){finished=true;clearInterval(timerId);msg.textContent=I18N[LANG].win;confetti();showVerify();}}
+function tryMatch(id,part,slot){
+ if(finished||!id)return;const d=dinos.find(x=>x.id===id);
+ if(LEVEL==='medium'){
+  /* 🦵 جزآن منفصلان: الجسم + الرأس، باللون + شكل الأرجل */
+  if(slot.dataset.done==='1')return;
+  if(id!==slot.dataset.id){wrong(slot);return;}
+  const set=placed2[id]||(placed2[id]=new Set());
+  if(set.has(part)){msg.textContent=I18N[LANG].dup;oops();shake(slot);return;}
+  set.add(part);partsDone++;document.getElementById('parts').textContent=partsDone;
+  tray.querySelector(`.head[data-id="${id}"][data-part="${part}"]`)?.remove();
+  renderMediumSlot(slot,d);slot.querySelector('.cnt').textContent=set.size+'/2';
+  if(set.size<2){tone(620,0,.10);msg.textContent=I18N[LANG].mediumPartDone;clearPicked();return;}
+  slot.dataset.done='1';slot.classList.add('assembled');slot.classList.remove('pop');void slot.offsetWidth;slot.classList.add('pop');
+  slot.querySelector('.cnt').textContent='2/2 ✅';slot.querySelector('.dname').textContent=dName(d);completeOne(d);
+ } else if(LEVEL==='hero'){
+  if(slot.dataset.done==='1')return;
+  if(id!==slot.dataset.id){wrong(slot);return;}
+  const set=placed[id]||(placed[id]=new Set());
+  if(set.has(part)){msg.textContent=I18N[LANG].dup;oops();shake(slot);return;}
+  set.add(part);partsDone++;document.getElementById('parts').textContent=partsDone;
+  tray.querySelector(`.head[data-id="${id}"][data-part="${part}"]`)?.remove();
+  renderSlotParts(slot,d);slot.querySelector('.cnt').textContent=set.size+'/3';
+  if(set.size<3){tone(620+set.size*120,0,.10);msg.textContent=I18N[LANG].heroPartDone;clearPicked();return;}
+  slot.dataset.done='1';slot.classList.add('assembled');slot.classList.remove('pop');void slot.offsetWidth;slot.classList.add('pop');
+  slot.querySelector('.cnt').textContent='3/3 ✅';slot.querySelector('.dname').textContent=dName(d);completeOne(d);
+ } else {
+  if(slot.classList.contains('done'))return;
+  if(id!==slot.dataset.id){wrong(slot);return;}
+  const p=slot.querySelector('.part');p.innerHTML='';p.appendChild(assembledVisual(d));
+  slot.classList.add('assembled');slot.classList.remove('pop');void slot.offsetWidth;slot.classList.add('pop');
+  slot.querySelector('.dname').textContent=dName(d);
+  tray.querySelector(`.head[data-id="${id}"]`)?.remove();completeOne(d);
+ }
+}
+
+/* ▶️ جولة جديدة */
+function startGame(){
+ clearInterval(timerId);clearTimeout(bravoTimer);stopSpeaking();closeZoom();
+ const L=LEVELS[LEVEL],isEasy=LEVEL==='easy',isMedium=LEVEL==='medium',isHero=LEVEL==='hero';
+ score=0;pts=0;combo=1;time=L.time;finished=false;selected=null;hintsLeft=L.hints;
+ placed={};placed2={};partsDone=0;
+ ptsEl.textContent='0';doneEl.textContent='0';comboEl.textContent='1';timeEl.textContent=time;
+ document.getElementById('parts').textContent='0';
+ document.getElementById('partMax').textContent=isHero?'24':isMedium?'16':'1';
+ document.getElementById('pHold').style.display=(isMedium||isHero)?'':'none';
+ document.getElementById('mediumRule').classList.toggle('show',isMedium);
+ document.getElementById('legLegend').classList.toggle('show',isMedium);
+ document.getElementById('heroRule').classList.toggle('show',isHero);
+ document.getElementById('colorLegend').classList.toggle('show',isHero);
+ document.getElementById('hintBtn').style.display=isEasy?'':'none';
+ document.getElementById('hints').textContent=hintsLeft;
+ document.getElementById('hintBtn').style.opacity=hintsLeft?1:.45;
+ board.innerHTML='';tray.innerHTML='';verifyBar.classList.remove('show');
+ board.style.backgroundImage=(isEasy&&USE_WORKSHEET_BG)?'url('+(imgSrc('bodies-bg.png'))+')':'';
+ msg.textContent=isHero?I18N[LANG].heroHint:isMedium?I18N[LANG].mediumHint:I18N[LANG].hint;
+ prebuildAssembled();if(isMedium)buildLegLegend();if(isHero){prebuildHeroAssets();buildColorLegend();}
+ const rnd=()=>L.rot?(L.rot[0]+Math.random()*(L.rot[1]-L.rot[0]))*(Math.random()<.5?-1:1):0;
+ dinos.forEach(d=>{
+  const s=document.createElement('div');s.className='slot'+(isHero?' three':isMedium?' two':'');
+  s.dataset.id=d.id;s.style.background=d.bg;
+  if(isHero||isMedium){
+   s.innerHTML='<div class="partStack"></div><span class="cnt">0/'+(isHero?'3':'2')+'</span><span class="okBadge">✅</span><span class="dname"></span>'
+             +(isMedium?'<span class="legMark"></span>':'');
+   isHero?renderSlotParts(s,d):renderMediumSlot(s,d);
+   if(isMedium)s.querySelector('.legMark').appendChild(legsIcon(d));
+  } else {
+   s.innerHTML='<div class="part"></div><span class="okBadge">✅</span><span class="dname"></span>';
+   s.querySelector('.part').appendChild(visual('body',d));
+  }
+  s.addEventListener('dragover',e=>{if(finished)return;e.preventDefault();s.classList.add('over');});
+  s.addEventListener('dragleave',()=>s.classList.remove('over'));
+  s.addEventListener('drop',e=>{e.preventDefault();s.classList.remove('over');
+   tryMatch(e.dataTransfer.getData('text'),e.dataTransfer.getData('part')||'head',s);clearPicked();});
+  s.addEventListener('click',()=>{
+   if((isHero||isMedium)?s.dataset.done==='1':s.classList.contains('assembled')){openZoom(d);return;}
+   if(!selected)return;tryMatch(selected.id,selected.part,s);clearPicked();});
+  board.appendChild(s);
+ });
+ const pool=isHero?dinos.flatMap(d=>HERO_PARTS.map(part=>({d,part})))
+  :isMedium?dinos.flatMap(d=>[{d,part:'body'},{d,part:'head'}])
+  :dinos.map(d=>({d,part:'head'}));
+ pool.sort(()=>Math.random()-.5).forEach(({d,part})=>{
+  const h=document.createElement('div');h.className='head';h.draggable=true;
+  h.dataset.id=d.id;h.dataset.part=part;h.style.background=d.bg;h.style.border=`3px solid ${d.color}`;
+  h.style.setProperty('--rot',rnd().toFixed(1)+'deg');
+  h.appendChild(isHero?pieceVisual(d,part):visual(part,d,true));
+  h.title=partLabel(part)+' — '+dName(d);
+  if(isMedium){const tg=document.createElement('span');tg.className='tag';tg.textContent=partLabel(part);h.appendChild(tg);}
+  h.addEventListener('dragstart',e=>{e.dataTransfer.setData('text',d.id);e.dataTransfer.setData('part',part);});
+  h.addEventListener('click',()=>{if(finished)return;
+   selected=(selected&&selected.id===d.id&&selected.part===part)?null:{id:d.id,part};
+   tray.querySelectorAll('.head').forEach(x=>x.classList.remove('picked'));
+   if(selected)h.classList.add('picked');
+   msg.textContent=selected?I18N[LANG].pick:I18N[LANG].choose;});
+  tray.appendChild(h);
+ });
+ timerId=setInterval(()=>{if(finished)return clearInterval(timerId);time--;timeEl.textContent=time;
+  if(time<=0){finished=true;clearInterval(timerId);msg.textContent=I18N[LANG].lose;oops();}},1000);
+}
+
+/* 🎛️ الأزرار واللغة */
+document.getElementById('sound').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔇':'🔊';if(muted)stopSpeaking();};
+document.getElementById('hintBtn').onclick=()=>{
+ if(finished||!hintsLeft){msg.textContent=I18N[LANG].noHint;return;}
+ const h=tray.querySelector('.head');if(!h)return;
+ const s=board.querySelector(`.slot[data-id="${h.dataset.id}"]`);
+ if(s&&!s.classList.contains('done')){s.classList.remove('pulse');void s.offsetWidth;s.classList.add('pulse');
+  hintsLeft--;document.getElementById('hints').textContent=hintsLeft;
+  document.getElementById('hintBtn').style.opacity=hintsLeft?1:.45;
+  tone(880,0,.12);msg.textContent=I18N[LANG].hintWord;}
+};
+document.querySelectorAll('#levels button').forEach(b=>{b.onclick=()=>{
+ LEVEL=b.dataset.lv;document.querySelectorAll('#levels button').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');startGame();};});
+document.getElementById('again').onclick=startGame;
+document.getElementById('verifyBtn').onclick=showVerify;
+function applyLang(){const t=I18N[LANG];document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';document.title=t.title;
+ document.getElementById('title').textContent=t.title;
+ const ar=LANG==='ar', tr=(a,e)=>ar?a:e;
+ document.getElementById('sound').title=tr('الصوت','Sound');
+ document.getElementById('hintBtn').title=tr('تلميح','Hint');
+ document.getElementById('lang').title=tr('اللغة','Language');
+ document.getElementById('zClose').title=tr('إغلاق','Close');
+ document.querySelector('#teacherBox summary').textContent=tr('🎙️ إعدادات صوت المعلم','🎙️ Teacher voice settings');
+ document.getElementById('phraseLabel').textContent=tr('العبارة:','Phrase:');
+ ['أحسنت!','عمل رائع!','مذهل، واصل!'].forEach((a,i)=>{document.querySelectorAll('#take option')[i].textContent=(i+1)+' — '+tr(a,['Well done!','Great work!','Amazing, keep going!'][i]);});
+ document.getElementById('recBtn').textContent=tr('● تسجيل','● Record');
+ document.getElementById('playBtn').textContent=tr('▶ استماع','▶ Listen');
+ document.getElementById('dlBtn').textContent=tr('💾 حفظ الملف','💾 Save file');
+ document.getElementById('recStat').textContent=tr('جاهز','Ready');
+ if(window.__RAHIQ_EMBEDDED){document.getElementById('lang').style.display='none';}
+
+ document.getElementById('hPts').textContent=t.hPts;document.getElementById('hDone').textContent=t.hDone;
+ document.getElementById('hCombo').textContent=t.hCombo;document.getElementById('hTime').textContent=t.hTime;
+ document.getElementById('sec').textContent=t.sec;document.getElementById('again').textContent=t.again;
+ document.getElementById('verifyBtn').textContent=t.verify;document.getElementById('verifyTitle').textContent=t.verifyTitle;
+ document.getElementById('mediumRule').textContent=t.mediumRule;document.getElementById('legLegendTitle').textContent=t.legLegendTitle;
+ document.getElementById('heroRule').textContent=t.heroRule;document.getElementById('legendTitle').textContent=t.legendTitle;
+ document.getElementById('zHint').textContent=t.zoomHint;document.getElementById('speakBtn').title=speakOn?t.speakOn:t.speakOff;
+ document.getElementById('lang').textContent=LANG==='ar'?'🌐 English':'🌐 العربية';
+ document.querySelectorAll('#levels button').forEach(b=>{b.textContent=t.lv[b.dataset.lv];});
+ document.getElementById('note').textContent=window.__RAHIQ_EMBEDDED?tr('💡 اسحب القطع إلى مكانها أو اضغط قطعة ثم البطاقة المطابقة.','💡 Drag pieces into place, or tap a piece and then its matching card.'):USE_MY_IMAGES?t.noteImages:t.notePreview;
+ updateVoiceStat();
+ tray.querySelectorAll('.head .tag').forEach(x=>{x.textContent=partLabel(x.parentElement.dataset.part);});
+ board.querySelectorAll('.slot.assembled .dname').forEach(s=>{s.textContent=dName(dinos.find(x=>x.id===s.dataset.id));});
+ if(score===0||finished)msg.textContent=LEVEL==='hero'?t.heroHint:LEVEL==='medium'?t.mediumHint:t.hint;
+ if(verifyBar.classList.contains('show'))renderGallery();
+ if(LEVEL==='medium')buildLegLegend();if(LEVEL==='hero')buildColorLegend();
+}
+document.getElementById('lang').onclick=()=>{LANG=LANG==='ar'?'en':'ar';applyLang();};
+applyLang();startGame();
+</script></body></html>
+</template>
+
+<!-- ================== القصّ + بناء ZIP ================== -->
+<script>
+const COLS=[[0.020,0.240],[0.265,0.490],[0.510,0.735],[0.760,0.975]];
+const ROWS={body1:[0.215,0.375],body2:[0.520,0.670],headA:[0.705,0.835],headB:[0.840,0.980]};
+const BODY_BG=[0.000,0.090,1.000,0.675];
+const MAP={
+ green:[['body1',0],['headA',2]],orange:[['body1',1],['headB',1]],
+ blue:[['body1',2],['headB',3]],yellow:[['body1',3],['headA',0]],
+ purple:[['body2',0],['headA',1]],red:[['body2',1],['headA',3]],
+ teal:[['body2',2],['headB',0]],brown:[['body2',3],['headB',2]]
+};
+let cropped=null,blobMap={},checkUrl=null;
+const cropCanvas=(img,rect,transparent)=>{
+ const [x0,y0,x1,y1]=rect,W=img.naturalWidth,H=img.naturalHeight;
+ const sx=Math.floor(x0*W),sy=Math.floor(y0*H),sw=Math.ceil((x1-x0)*W),sh=Math.ceil((y1-y0)*H);
+ const c=document.createElement('canvas');c.width=sw;c.height=sh;
+ const ctx=c.getContext('2d');ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+ if(transparent){const d=ctx.getImageData(0,0,sw,sh),p=d.data;
+  for(let i=0;i<p.length;i+=4){const m=Math.min(p[i],p[i+1],p[i+2]);
+   if(m>=238)p[i+3]=0;else if(m>218)p[i+3]=Math.round(255*(238-m)/20);}
+  ctx.putImageData(d,0,0);}
+ return new Promise(res=>c.toBlob(res,'image/png'));
+};
+const blobBytes=b=>b.arrayBuffer().then(ab=>new Uint8Array(ab));
+const rectOf=(row,col)=>[COLS[col][0],ROWS[row][0],COLS[col][1],ROWS[row][1]];
+
+document.getElementById('pic').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const status=document.getElementById('status');status.textContent='⏳ Cropping…';
+ const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=URL.createObjectURL(f);});
+ const files={};blobMap={};
+ const bgBlob=await cropCanvas(img,BODY_BG,false);
+ files['assets/bodies-bg.png']=await blobBytes(bgBlob);
+ blobMap['bodies-bg.png']=URL.createObjectURL(bgBlob);
+ const thumbs=[];
+ for(const [name,[b,h]] of Object.entries(MAP)){
+  const bb=await cropCanvas(img,rectOf(...b),true),hb=await cropCanvas(img,rectOf(...h),true);
+  const bf=`body-${name}.png`,hf=`head-${name}.png`;
+  files['assets/'+bf]=await blobBytes(bb);files['assets/'+hf]=await blobBytes(hb);
+  blobMap[bf]=URL.createObjectURL(bb);blobMap[hf]=URL.createObjectURL(hb);
+  thumbs.push([name,bb,hb]);
+ }
+ const sheet=document.createElement('canvas');sheet.width=4 * 220;sheet.height=2 * 250;
+ const sc=sheet.getContext('2d');sc.fillStyle='#fff9e6';sc.fillRect(0,0,sheet.width,sheet.height);
+ sc.font='bold 14px sans-serif';
+ for(let i=0;i<thumbs.length;i++){
+  const [name,bb,hb]=thumbs[i],cx=(i%4)*220,cy=Math.floor(i/4)*250;
+  sc.fillStyle='#6b5344';sc.fillText(name,cx+10,cy+20);
+  sc.drawImage(await createImageBitmap(bb),cx+10,cy+28,200,100);
+  sc.drawImage(await createImageBitmap(hb),cx+50,cy+134,120,100);
+ }
+ const checkBlob=await new Promise(r=>sheet.toBlob(r,'image/png'));
+ files['assets/check-crops.png']=await blobBytes(checkBlob);
+ if(checkUrl)URL.revokeObjectURL(checkUrl);checkUrl=URL.createObjectURL(checkBlob);
+ const ci=document.getElementById('check');ci.src=checkUrl;ci.style.display='block';
+ cropped=files;
+ status.textContent='✅ 16 pieces cut + background + cut preview — try the game with your photos!';
+ renderPreview();
+};
+
+/* CRC32 + ZIP */
+const CRC=(()=>{const t=new Uint32Array(256);
+ for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+function makeZip(list){
+ const enc=new TextEncoder(),d=new Date();
+ const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ const dt=((Math.max(d.getFullYear(),1980)-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ const parts=[],cd=[];let off=0;
+ for(const f of list){
+  const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+  const lh=new Uint8Array(30+name.length),lv=new DataView(lh.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);
+  lv.setUint16(8,0,true);lv.setUint16(10,tm,true);lv.setUint16(12,dt,true);
+  lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+  lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);lh.set(name,30);
+  parts.push(lh,data);
+  const ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+  cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,tm,true);cv.setUint16(14,dt,true);
+  cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+  cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);
+  cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,off,true);
+  ch.set(name,46);cd.push(ch);off+=lh.length+data.length;
+ }
+ const cdSize=cd.reduce((a,b)=>a+b.length,0),eo=new Uint8Array(22),ev=new DataView(eo.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+ ev.setUint16(8,list.length,true);ev.setUint16(10,list.length,true);
+ ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);ev.setUint16(20,0,true);
+ return new Blob([...parts,...cd,eo],{type:'application/zip'});
+}
+
+const cropScript=`#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""قصّ تلقائي لورقة Coloca la cabeza correcta (Marijozamora)"""
+from pathlib import Path
+from PIL import Image, ImageDraw
+SRC="worksheet.png"; OUT=Path("assets"); OUT.mkdir(exist_ok=True)
+COLS=[(0.020,0.240),(0.265,0.490),(0.510,0.735),(0.760,0.975)]
+ROWS={"body1":(0.215,0.375),"body2":(0.520,0.670),"headA":(0.705,0.835),"headB":(0.840,0.980)}
+BODY_BG=(0.000,0.090,1.000,0.675)
+MAP={"green":(("body1",0),("headA",2)),"orange":(("body1",1),("headB",1)),
+     "blue":(("body1",2),("headB",3)),"yellow":(("body1",3),("headA",0)),
+     "purple":(("body2",0),("headA",1)),"red":(("body2",1),("headA",3)),
+     "teal":(("body2",2),("headB",0)),"brown":(("body2",3),("headB",2))}
+im=Image.open(SRC).convert("RGBA"); W,H=im.size
+def box(spec):
+ r,c=spec; y0,y1=ROWS[r]; x0,x1=COLS[c]
+ return (int(x0*W),int(y0*H),int(x1*W),int(y1*H))
+def transparent(crop,thr=238,soft=20):
+ px=crop.load()
+ for y in range(crop.height):
+  for x in range(crop.width):
+   r,g,b,a=px[x,y]; m=min(r,g,b)
+   if m>=thr: px[x,y]=(r,g,b,0)
+   elif m>thr-soft: px[x,y]=(r,g,b,int(255*(thr-m)/soft))
+ return crop
+bg=im.crop(tuple(int(v*(W if i%2==0 else H)) for i,v in enumerate(BODY_BG)))
+bg.convert("RGB").save(OUT/"bodies-bg.png",quality=95)
+thumbs=[]
+for name,(b,h) in MAP.items():
+ b=transparent(im.crop(box(b))); h=transparent(im.crop(box(h)))
+ b.save(OUT/f"body-{name}.png"); h.save(OUT/f"head-{name}.png")
+ thumbs.append((name,b,h))
+sheet=Image.new("RGB",(4 * 220,2 * 250),(255,249,230)); d=ImageDraw.Draw(sheet)
+for i,(name,b,h) in enumerate(thumbs):
+ cx,cy=(i%4)*220,(i//4)*250; d.text((cx+8,cy+6),name,fill=(70,60,50))
+ br,hr=b.resize((200,100)),h.resize((120,100))
+ sheet.paste(br,(cx+10,cy+26),br); sheet.paste(hr,(cx+50,cy+132),hr)
+sheet.save(OUT/"check-crops.png")
+print("تم توليد 16 صورة + bodies-bg.png + check-crops.png")
+`;
+
+const qrCard=`<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="UTF-8">
+<title>بطاقة لعبة الديناصورات 🦕</title><style>
+@page{size:A6 landscape;margin:8mm}
+body{font-family:'Tajawal',sans-serif;margin:0;padding:12px;text-align:center;background:#fff9e6;border:3px dashed #e63946;border-radius:16px}
+h2{color:#e63946;margin:4px 0;font-size:16px}.es{color:#2d6a4f;font-size:12px;margin:0 0 8px}
+img{width:110px;height:110px;image-rendering:pixelated}p{font-size:12px;color:#6b5344;margin:6px 0 0}
+</style></head><body>
+<h2>🦕 ركّب الجسم الصحيح لكل ديناصور 🦖</h2><p class="es">¡Coloca el cuerpo correcto de cada dinosaurio!</p>
+<img src="qr.png" alt="امسح للعب"><p>امسح الرمز بالجوال 🎯<br><b>٨ ديناصورات… ركّبها قبل انتهاء الوقت! ⏱️</b></p>
+</body></html>`;
+
+const readme=`لعبة: Match the correct body to each dinosaur 🦕 (¡Coloca el cuerpo correcto de cada dinosaurio!)
+المصدر: ورقة Marijozamora | تحويل تفاعلي ✨
+
+التشغيل: افتح dino-game.html مباشرة (بلا إنترنت).
+الصور: إن رفعت ورقتك في صفحة التثبيت يُفعّل USE_MY_IMAGES تلقائياً ويُضاف مجلد assets/.
+إعادة القصّ: ضع worksheet.png بجانب crop_assets.py وشغّل: python crop_assets.py
+             ثم راجع assets/check-crops.png وعدّل COLS/ROWS إن لزم.
+اللعب: سحب وإفلات 👆 أو ضغطة على الجزء ثم ضغطة على البطاقة (آيباد/سبورة).
+المستويات:
+  • مبتدئ ٩٠ث / ٣ تلميحات / ٨ قطع (رأس فقط + جسم ثابت) — اللون 🎨
+  • متوسط ٨٠ث / ١٦ قطعة (جسم + رأس منفصلان) — اللون + شكل الأرجل 🦵🎨
+  • بطل ١٢٠ث / ٢٤ قطعة (ذيل + جذع + رأس) — اللون + الذيل + الترتيب 🏆
+صوت المعلّم: «🎙️ إعداد صوت المعلّم» ← سجّل ٣ جمل ← احفظ teacher-1.webm ... بجانب الملف.
+            عند غيابها يُستخدم لحن «برافو» المدمج تلقائياً.
+المزايا: 🔍 تكبير البطاقة + 🗣️ نطق اسم الديناصور + 👀 معرض تأكّد بالترتيب + 🎊 Confetti + 🌐 عربي/إسباني.
+المشاركة: اسحب المجلد إلى app.netlify.com/drop ثم ولّد qr.png لـ qr-card.html.
+الطباعة: assets/check-crops.png + الورقة الأصلية كنسخة قصّ ولصق احتياطية ✂️
+`;
+
+function gameHtml(){
+ let h=document.getElementById('gameTpl').innerHTML;
+ if(cropped) h=h.replace('const USE_MY_IMAGES    = false;','const USE_MY_IMAGES    = true;')
+              .replace('const USE_WORKSHEET_BG = false;','const USE_WORKSHEET_BG = true;');
+ return h;
+}
+function renderPreview(){
+ const h=gameHtml();
+ const inject=Object.keys(blobMap).length?'<scr'+'ipt>window.__BLOBS='+JSON.stringify(blobMap)+';</scr'+'ipt>':'';
+ document.getElementById('preview').srcdoc=h.replace('<head>','<head>'+inject);
+}
+renderPreview();
+document.getElementById('tryBtn').onclick=()=>{
+ renderPreview();
+ const c=document.getElementById('previewCard');
+ c.classList.remove('highlight');void c.offsetWidth;c.classList.add('highlight');
+ c.scrollIntoView({behavior:'smooth',block:'center'});
+};
+
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+document.getElementById('singleBtn').onclick=()=>download(new Blob([gameHtml()],{type:'text/html;charset=utf-8'}),'dino-game.html');
+document.getElementById('zipBtn').onclick=()=>{
+ const list=[{name:'dino-game.html',data:gameHtml()},{name:'crop_assets.py',data:cropScript},
+             {name:'qr-card.html',data:qrCard},{name:'README.txt',data:readme}];
+ if(cropped)Object.entries(cropped).forEach(([name,data])=>list.push({name,data}));
+ const zip=makeZip(list);download(zip,'dino-game.zip');
+ document.getElementById('zipInfo').textContent=`✅ ${list.length} files • ${(zip.size/1024).toFixed(0)} KB`;
+};
+</script>
+</body></html>
