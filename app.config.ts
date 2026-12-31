@@ -143,6 +143,8 @@ const config: ExpoConfig & { logoUrl: string } = {
     ],
   ],
   experiments: {
+    // Empty on the existing root-domain deployment; set to the repository path for GitHub Pages preview.
+    baseUrl: process.env.EXPO_PUBLIC_BASE_PATH ?? "",
     typedRoutes: true,
     reactCompiler: true,
   },

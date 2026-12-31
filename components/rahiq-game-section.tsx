@@ -15,9 +15,11 @@ import {loadPlayProgress,savePlayProgress} from '@/lib/play-progress';
 import {getExerciseTimeSec,recordExamPassed,recordGroupCompletion,isDifficultyUnlocked,LEVELS,LEVEL_COLORS,LEVEL_ICONS,LEVEL_NAMES,MAX_HEARTS,type GameId,type Level,type PlayProgress} from '@/shared/play-games';
 
 import {RAHIQ_GAME_SECTIONS,type RahiqGameSection} from '@/shared/rahiq-game-sections';
+import {getSectionVisualTheme} from '@/shared/game-visual-themes';
 
 export function RahiqGameSectionScreen({section}:{section:RahiqGameSection}){
  const config=RAHIQ_GAME_SECTIONS[section];
+ const visual=getSectionVisualTheme(section);
  const router=useRouter();
  const {isEnglish:en}=useLanguage();
  const bank=useHeartBank();
@@ -38,14 +40,14 @@ export function RahiqGameSectionScreen({section}:{section:RahiqGameSection}){
  },[registerPractice,setProtection]));
  const home=()=>router.dismissTo('/(tabs)');
  return <ScreenContainer containerClassName="bg-[#FFF9ED]" safeAreaClassName="bg-[#FFF9ED]">
-  <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false}>
+  <ScrollView style={{backgroundColor:visual.surface}} contentContainerStyle={[s.page,{backgroundColor:visual.surface}]} showsVerticalScrollIndicator={false}>
    <View style={[s.toolbar,{flexDirection:en?'row':'row-reverse'}]}>
     <Pressable accessibilityRole="button" onPress={home} style={s.home}><Icon name="home" size={20} color="#176B56"/><Text style={s.homeText}>{t('الصفحة الرئيسية','Home')}</Text></Pressable>
     <LanguageButton/>
    </View>
-   <View style={[s.header,{flexDirection:en?'row':'row-reverse'}]}>
+   <View style={[s.header,{flexDirection:en?'row':'row-reverse',backgroundColor:visual.panel,borderColor:visual.border}]}>
     {!active&&(section==='family'?<FamilyGroup size={112}/>:<Icon name={section==='assembly'?'puzzle':'palette'} size={52} color={section==='assembly'?'#176B56':'#9B5414'}/>)}
-    <Text style={s.title}>{t(config.ar,config.en)}</Text>
+    <Text style={[s.title,{color:visual.text}]}>{t(config.ar,config.en)}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t('القلوب والتدريب','Hearts and practice')} onPress={bank.practice} style={s.heart}><Icon name="heart" size={18} color="#E11D48"/><Text style={s.heartText}>{bank.hearts}/{MAX_HEARTS}</Text></Pressable>
    </View>
    {!progress||!bank.ready?<ActivityIndicator color="#176B56" size="large"/>:practice?<HeartPractice key={String(en)} level={level} onBack={()=>{setPractice(false);setActive(null);}}/>:<>
@@ -54,15 +56,15 @@ export function RahiqGameSectionScreen({section}:{section:RahiqGameSection}){
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.levels,{flexDirection:en?'row':'row-reverse'}]}>
      {LEVELS.map(l=>{
       const unlocked=isDifficultyUnlocked(progress,l);const selected=level===l;
-      return <Pressable key={l} accessibilityRole="button" accessibilityState={{selected,disabled:!unlocked||!!active||!!exam}} disabled={!unlocked||!!active||!!exam} onPress={()=>setLevel(l)} style={[s.level,selected&&{backgroundColor:LEVEL_COLORS[l],borderColor:LEVEL_COLORS[l]},!unlocked&&{opacity:.55}]}>
-       <Icon name={unlocked?(LEVEL_ICONS[l] as never):'lock'} size={18} color={selected?'#FFF':LEVEL_COLORS[l]}/>
+      return <Pressable key={l} accessibilityRole="button" accessibilityState={{selected,disabled:!unlocked||!!active||!!exam}} disabled={!unlocked||!!active||!!exam} onPress={()=>setLevel(l)} style={[s.level,{borderColor:visual.border,backgroundColor:visual.panel},selected&&{backgroundColor:visual.accent,borderColor:visual.accent},!unlocked&&{opacity:.55}]}>
+       <Icon name={unlocked?(LEVEL_ICONS[l] as never):'lock'} size={18} color={selected?'#FFF':visual.accent}/>
        <Text style={[s.levelText,selected&&{color:'#FFF'}]}>{l}. {en?ENGLISH_LEVELS[l]:LEVEL_NAMES[l]} ({getExerciseTimeSec(l)}{en?'s':'ث'})</Text>
       </Pressable>;
      })}
     </ScrollView>
     {friendChallenge&&progress?<FriendGroups level={level} progress={progress} sourceGames={challengeGames[section]} onBack={()=>setFriendChallenge(false)} onComplete={friends=>setProgress(old=>{if(!old)return old;const next=recordGroupCompletion(old,friends);void savePlayProgress(next);return next;})}/>:exam?<LevelExamRunner key={exam+':'+level+':'+en} level={level} onPass={()=>{setProgress(old=>{if(!old)return old;const next=recordExamPassed(old,level);void savePlayProgress(next);return next;});}} onReplay={()=>setExam(Date.now())} onBack={()=>setExam(0)} onNextLevel={()=>{setLevel(Math.min(5,level+1) as Level);setExam(0);}}/>:<>
-    {!active&&<Pressable style={[s.home,{backgroundColor:'#176B56',justifyContent:'center'}]} onPress={()=>setExam(Date.now())}><Text style={[s.homeText,{color:'#fff'}]}>{t('تجاوز المستوى — اختبار النجاح 70٪','Skip level — pass the test with 70%')}</Text></Pressable>}
-    {!active&&<View style={{gap:8}}><FriendInviteButton section={section} level={level} isEnglish={en}/><Pressable accessibilityRole="button" onPress={()=>setFriendChallenge(true)} style={[s.home,{backgroundColor:'#FFF8E8',justifyContent:'center'}]}><Text style={[s.homeText,{textAlign:'center'}]}>{t('ابدأ تحدي الأصدقاء في هذا المحور','Start this axis challenge with friends')} · 2–6</Text></Pressable></View>}
+    {!active&&<Pressable style={[s.home,{backgroundColor:visual.button,justifyContent:'center'}]} onPress={()=>setExam(Date.now())}><Text style={[s.homeText,{color:'#fff'}]}>{t('تجاوز المستوى — اختبار النجاح 70٪','Skip level — pass the test with 70%')}</Text></Pressable>}
+    {!active&&<View style={{gap:8}}><FriendInviteButton section={section} level={level} isEnglish={en}/><Pressable accessibilityRole="button" onPress={()=>setFriendChallenge(true)} style={[s.home,{backgroundColor:visual.panel,borderWidth:1,borderColor:visual.border,justifyContent:'center'}]}><Text style={[s.homeText,{textAlign:'center'}]}>{t('ابدأ تحدي الأصدقاء في هذا المحور','Start this axis challenge with friends')} · 2–6</Text></Pressable></View>}
     <KidsChallenges section={section} level={level} active={active} onActive={setActive} onExam={()=>{setActive(null);setExam(Date.now());}}/></>}
    </>}
   </ScrollView>

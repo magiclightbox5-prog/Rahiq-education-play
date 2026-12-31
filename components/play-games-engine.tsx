@@ -25,6 +25,7 @@ import { EmbeddedTutaChallenge } from '@/components/kids-challenges';
 import { modesFor, EMBEDDED_ONLY_SET, MODE_LABELS, type EmbeddedMode } from '@/shared/unified-tuta';
 import { DinoGameEmbed } from '@/components/dino-game-embed';
 import { useLanguage, ENGLISH_GAME_TITLES } from '@/lib/language';
+import {getGameVisualTheme} from '@/shared/game-visual-themes';
 
 const ink = '#183C38';
 const green = '#176B56';
@@ -144,10 +145,11 @@ function Shell({
   const { isEnglish } = useLanguage();
   const isExam=title.includes('👑');
   const game = Object.values(GAMES_META).find(g=>g.title===title || g.id===outfit);
+  const visual = getGameVisualTheme(game?.id ?? outfit);
   const prop = game ? TUTA_PROPS[game.id][round % TUTA_PROPS[game.id].length] : undefined;
   const pct = Math.min(100, Math.round((round / Math.max(1, total)) * 100));
   return (
-    <View style={{ gap: 11 }}>
+    <View style={{ gap: 11, backgroundColor:visual.surface, padding:10, borderRadius:26 }}>
       {/* Duolingo-style top bar: close + thick progress bar + hearts */}
       <View style={s.duoTop}>
         <Pressable accessibilityRole="button" accessibilityLabel={isEnglish ? "Back to the path" : "العودة إلى المسار"} onPress={() => { touch(); onBack(); }} style={s.closeBtn}>
@@ -175,7 +177,7 @@ function Shell({
       </View>
 
       <InteractiveTuta animate mood={feedback.event?.mood??mood} outfit={outfit} message={feedback.event?.mood==='determined'?(isEnglish?'Take a breath and let’s try together.':'خذ نفساً وحاول معي مجدداً!'):feedback.event?.mood==='sad'?feedbackPhrase(false,feedback.event.id,isEnglish):feedback.event?.mood==='happy'?feedbackPhrase(true,feedback.event.id,isEnglish):message} activityProp={prop} actionKey={feedback.event?.id??round*1000} size={94} autoSpeak />
-      <View style={s.panel}>{children}</View>
+      <View style={[s.panel,{backgroundColor:visual.panel,borderColor:visual.border}]}>{children}</View>
     </View>
   );
 }
@@ -317,6 +319,7 @@ function QuizTenGame({ gameId, level, stars, onFinish, onBack, onReplay, onNextG
   const { isEnglish } = useLanguage();
   const feedback=useFeedback();
   const meta = GAMES_META[gameId];
+  const visual = getGameVisualTheme(gameId);
   const outfit = getTutaOutfitForGame(gameId);
   const timeBudget = getExerciseTimeSec(level);
   const total = exercisesForLevel(level);
@@ -447,7 +450,7 @@ function QuizTenGame({ gameId, level, stars, onFinish, onBack, onReplay, onNextG
           <Pressable style={[s.helperBtn, (inventory?.extraTime ?? 0) <= 0 ? s.helperBtnDisabled : null]} disabled={(inventory?.extraTime ?? 0) <= 0} onPress={useExtraTime}><Icon name="timer-plus" size={18} color="#2563EB" /><Text style={s.helperText}>{isEnglish?"+5s":"+5 ث"} {inventory?.extraTime ?? 0}</Text></Pressable>
         </View>
       ) : null}
-      <View style={s.visualStage}>
+      <View style={[s.visualStage,{backgroundColor:visual.soft,borderColor:visual.border}]}>
         {q.displayEmoji ? <Text style={s.displayEmoji}>{q.displayEmoji}</Text> : null}
         {q.displayText ? <Text style={s.displayText}>{q.displayText}</Text> : null}
       </View>
@@ -463,6 +466,7 @@ function QuizTenGame({ gameId, level, stars, onFinish, onBack, onReplay, onNextG
               onPress={() => handlePick(opt)}
               style={[
                 s.quizOption,
+                {borderColor:visual.border,backgroundColor:visual.panel},
                 state === 'ok' ? { backgroundColor: '#2E9E63', borderColor: green } : state === 'wrong' ? { backgroundColor: '#F3B1A8', borderColor: '#C0392B' } : state === 'dim' ? { opacity: 0.5 } : {},
               ]}
             >
