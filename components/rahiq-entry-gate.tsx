@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
 import {Animated,Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
 import QRCode from 'qrcode';
+import Svg, {Defs, Image as SvgImage, Mask, Rect} from 'react-native-svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useLanguage} from '@/lib/language';
 
@@ -43,6 +44,7 @@ export function RahiqEntryGate({children}:{children:ReactNode}){
     }finally{setLoading(false);}
   };
   const logoSize=Math.max(180,Math.min(320,width-64,height*.40));
+  const logoMaskUri=Image.resolveAssetSource(LOGO)?.uri ?? '';
   return <EntryContext.Provider value={{player,switchPlayer}}>
     <View style={s.root}>
       <View style={s.root} pointerEvents={open?'auto':'none'} accessibilityElementsHidden={!open} importantForAccessibility={open?'auto':'no-hide-descendants'} aria-hidden={!open}>{children}</View>
@@ -56,7 +58,16 @@ export function RahiqEntryGate({children}:{children:ReactNode}){
               <Pressable accessibilityRole="button" accessibilityLabel={t('شعار رحيق — اضغط للدخول','Rahiq logo — tap to enter')} accessibilityHint={t('يفتح صفحة تسجيل الدخول','Opens the sign-in screen')} onPress={()=>setStage('login')} style={({pressed})=>[s.logoButton,{opacity:pressed?.82:1,transform:[{scale:pressed?.97:1}]}]}>
                 <View style={{width:logoSize,height:logoSize,borderRadius:30,overflow:'hidden',alignItems:'center',justifyContent:'center'}}>
                   <Image source={LOGO} resizeMode="contain" style={{width:logoSize,height:logoSize,borderRadius:30}} accessible={false}/>
-                  <Animated.View pointerEvents="none" style={[s.logoAura,{backgroundColor:['#FFE08A55','#52E7FF66','#101827B8'][logoPhase],opacity:logoShimmer}]}/>
+                  <Animated.View pointerEvents="none" style={[s.logoAura,{opacity:logoShimmer}]}>
+                    <Svg width={logoSize} height={logoSize} viewBox={`0 0 ${logoSize} ${logoSize}`}>
+                      <Defs>
+                        <Mask id="rahiq-logo-alpha-mask" x="0" y="0" width={logoSize} height={logoSize}>
+                          <SvgImage href={logoMaskUri} x="0" y="0" width={logoSize} height={logoSize} preserveAspectRatio="xMidYMid meet" />
+                        </Mask>
+                      </Defs>
+                      <Rect x="0" y="0" width={logoSize} height={logoSize} fill={['#FFE08A','#52E7FF','#101827'][logoPhase]} mask="url(#rahiq-logo-alpha-mask)" />
+                    </Svg>
+                  </Animated.View>
                 </View>
               </Pressable>
               <Text accessibilityLiveRegion="polite" style={s.phaseLabel}>{[t('وهج الضوء','Light glow'),t('توهّج الهولوغرام','Hologram shimmer'),t('خيال الظل','Shadow play')][logoPhase]}</Text>
