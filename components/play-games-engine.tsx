@@ -179,7 +179,7 @@ function Shell({
       </View>
 
       <InteractiveTuta animate mood={feedback.event?.mood??mood} outfit={outfit} message={feedback.event?.mood==='determined'?(isEnglish?'Take a breath and let’s try together.':'خذ نفساً وحاول معي مجدداً!'):feedback.event?.mood==='sad'?feedbackPhrase(false,feedback.event.id,isEnglish):feedback.event?.mood==='happy'?feedbackPhrase(true,feedback.event.id,isEnglish):message} activityProp={prop} actionKey={feedback.event?.id??round*1000} size={94} autoSpeak />
-      <View style={[s.panel, { backgroundColor: visual.surface, borderColor: visual.border }]}>{children}</View>
+      <View style={[s.panel, { backgroundColor: `${visual.surface}E6`, borderColor: visual.border }]}>{children}</View>
     </View>
   );
 }
