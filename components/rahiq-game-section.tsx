@@ -39,20 +39,20 @@ export function RahiqGameSectionScreen({section}:{section:RahiqGameSection}){
    return()=>{live=false;unregister();setActive(null);setPractice(false);setFriendChallenge(false);setExam(0);};
  },[registerPractice,setProtection]));
  const home=()=>router.dismissTo('/(tabs)');
- return <ScreenContainer containerClassName="bg-[#FFF9ED]" safeAreaClassName="bg-[#FFF9ED]">
-  <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false}>
+ return <ScreenContainer containerClassName={section==='family'?"bg-[#FFF4E9]":section==='assembly'?"bg-[#F0F7E9]":"bg-[#FFF2F7]"} safeAreaClassName={section==='family'?"bg-[#FFF4E9]":section==='assembly'?"bg-[#F0F7E9]":"bg-[#FFF2F7]"}>
+  <ScrollView style={{backgroundColor:visual.background}} contentContainerStyle={[s.page,{backgroundColor:visual.background}]} showsVerticalScrollIndicator={false}>
    <View style={[s.toolbar,{flexDirection:en?'row':'row-reverse'}]}>
     <Pressable accessibilityRole="button" onPress={home} style={s.home}><Icon name="home" size={20} color="#176B56"/><Text style={s.homeText}>{t('الصفحة الرئيسية','Home')}</Text></Pressable>
     <LanguageButton/>
    </View>
    <View style={[s.header,{backgroundColor:visual.stage,borderColor:visual.border,flexDirection:en?'row':'row-reverse'}]}>
     {!active&&(section==='family'?<FamilyGroup size={112}/>:<Icon name={section==='assembly'?'puzzle':'palette'} size={52} color={section==='assembly'?'#176B56':'#9B5414'}/>)}
-    <Text style={s.title}>{t(config.ar,config.en)}</Text>
+    <Text style={[s.title,{color:visual.text}]}>{t(config.ar,config.en)}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t('القلوب والتدريب','Hearts and practice')} onPress={bank.practice} style={s.heart}><Icon name="heart" size={18} color="#E11D48"/><Text style={s.heartText}>{bank.hearts}/{MAX_HEARTS}</Text></Pressable>
    </View>
    {!progress||!bank.ready?<ActivityIndicator color="#176B56" size="large"/>:practice?<HeartPractice key={String(en)} level={level} onBack={()=>{setPractice(false);setActive(null);}}/>:<>
     {bank.hearts<MAX_HEARTS&&<Pressable onPress={bank.practice} style={s.heart}><Text style={s.heartText}>{t('قلب جديد خلال '+bank.seconds+' ث · تدرّب لاستعادة قلب','Heart in '+bank.seconds+'s · Practice to restore a heart')}</Text></Pressable>}
-    <Text style={s.note}>{t('المستويات الخمسة بحسب تقدمك المحفوظ في التطبيق.','Five levels based on your saved progress in the app.')}</Text>
+    <Text style={[s.note,{color:visual.text}]}>{t('المستويات الخمسة بحسب تقدمك المحفوظ في التطبيق.','Five levels based on your saved progress in the app.')}</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.levels,{flexDirection:en?'row':'row-reverse'}]}>
      {LEVELS.map(l=>{
       const unlocked=isDifficultyUnlocked(progress,l);const selected=level===l;
