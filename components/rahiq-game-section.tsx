@@ -15,9 +15,11 @@ import {loadPlayProgress,savePlayProgress} from '@/lib/play-progress';
 import {getExerciseTimeSec,recordExamPassed,recordGroupCompletion,isDifficultyUnlocked,LEVELS,LEVEL_COLORS,LEVEL_ICONS,LEVEL_NAMES,MAX_HEARTS,type GameId,type Level,type PlayProgress} from '@/shared/play-games';
 
 import {RAHIQ_GAME_SECTIONS,type RahiqGameSection} from '@/shared/rahiq-game-sections';
+import { getSectionVisualTheme } from '@/shared/rahiq-visual-identity';
 
 export function RahiqGameSectionScreen({section}:{section:RahiqGameSection}){
  const config=RAHIQ_GAME_SECTIONS[section];
+ const visual=getSectionVisualTheme(section);
  const router=useRouter();
  const {isEnglish:en}=useLanguage();
  const bank=useHeartBank();
@@ -43,7 +45,7 @@ export function RahiqGameSectionScreen({section}:{section:RahiqGameSection}){
     <Pressable accessibilityRole="button" onPress={home} style={s.home}><Icon name="home" size={20} color="#176B56"/><Text style={s.homeText}>{t('الصفحة الرئيسية','Home')}</Text></Pressable>
     <LanguageButton/>
    </View>
-   <View style={[s.header,{flexDirection:en?'row':'row-reverse'}]}>
+   <View style={[s.header,{backgroundColor:visual.stage,borderColor:visual.border,flexDirection:en?'row':'row-reverse'}]}>
     {!active&&(section==='family'?<FamilyGroup size={112}/>:<Icon name={section==='assembly'?'puzzle':'palette'} size={52} color={section==='assembly'?'#176B56':'#9B5414'}/>)}
     <Text style={s.title}>{t(config.ar,config.en)}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t('القلوب والتدريب','Hearts and practice')} onPress={bank.practice} style={s.heart}><Icon name="heart" size={18} color="#E11D48"/><Text style={s.heartText}>{bank.hearts}/{MAX_HEARTS}</Text></Pressable>
@@ -71,9 +73,9 @@ export function RahiqGameSectionScreen({section}:{section:RahiqGameSection}){
 const s=StyleSheet.create({
  page:{width:'100%',maxWidth:640,alignSelf:'center',padding:16,paddingBottom:40,gap:14},
  toolbar:{alignItems:'center',justifyContent:'space-between',gap:8},
- home:{backgroundColor:'#E5F0E8',borderRadius:18,padding:10,flexDirection:'row',alignItems:'center',gap:6},
+ home:{backgroundColor:'#FFF4D7',borderWidth:1,borderColor:'#EAD59C',borderRadius:18,padding:10,flexDirection:'row',alignItems:'center',gap:6},
  homeText:{color:'#176B56',fontWeight:'900',fontSize:14},
- header:{backgroundColor:'#DDF3E1',padding:16,borderRadius:24,alignItems:'center',gap:10,flexWrap:'wrap'},
+ header:{backgroundColor:'#DDF3E1',borderWidth:1,borderColor:'#C9DDBD',padding:16,borderRadius:26,alignItems:'center',gap:10,flexWrap:'wrap'},
  title:{fontWeight:'900',fontSize:23,color:'#183C38',flex:1,minWidth:120},
  heart:{backgroundColor:'#FFF1F2',borderRadius:999,paddingHorizontal:10,paddingVertical:7,flexDirection:'row',alignItems:'center',gap:4},
  heartText:{fontWeight:'900',color:'#BE123C',fontSize:13},
