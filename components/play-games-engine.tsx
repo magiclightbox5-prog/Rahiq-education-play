@@ -26,6 +26,7 @@ import { modesFor, EMBEDDED_ONLY_SET, MODE_LABELS, type EmbeddedMode } from '@/s
 import { DinoGameEmbed } from '@/components/dino-game-embed';
 import { useLanguage, ENGLISH_GAME_TITLES } from '@/lib/language';
 import { getGameVisualTheme } from '@/shared/rahiq-visual-identity';
+import { GameWorldBackdrop } from '@/components/game-world-backdrop';
 
 const ink = '#183C38';
 const green = '#176B56';
@@ -150,6 +151,7 @@ function Shell({
   const pct = Math.min(100, Math.round((round / Math.max(1, total)) * 100));
   return (
     <View style={[s.shell, { backgroundColor: visual.background, borderColor: visual.border }]}>
+      <GameWorldBackdrop scene={visual.scene}/>
       {/* Duolingo-style top bar: close + thick progress bar + hearts */}
       <View style={s.duoTop}>
         <Pressable accessibilityRole="button" accessibilityLabel={isEnglish ? "Back to the path" : "العودة إلى المسار"} onPress={() => { touch(); onBack(); }} style={s.closeBtn}>
@@ -1162,7 +1164,7 @@ export function LevelExamRunner(props:Parameters<typeof LevelExamInner>[0]){retu
 export { COLOR_ROUNDS, SHAPE_ROUNDS, PALETTE, SHAPES };
 
 const s = StyleSheet.create({
-  shell: { borderRadius: 28, borderWidth: 1, padding: 12, gap: 11 },
+  shell: { borderRadius: 28, borderWidth: 1, padding: 12, gap: 11, position: 'relative', overflow: 'hidden' },
   duoTop: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
   closeBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center' },
   duoTrack: { flex: 1, height: 14, backgroundColor: '#E5E7EB', borderRadius: 7, overflow: 'hidden', flexDirection: 'row-reverse' },

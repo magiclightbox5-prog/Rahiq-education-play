@@ -1,6 +1,7 @@
-import {speakTuta} from '@/lib/tuta-voice';
+import {speakFamilyHero} from '@/lib/tuta-voice';
 import {useEffect,useState} from 'react';
 import {Animated,Image,Platform,Pressable,StyleSheet,Text,View} from 'react-native';
+import {MaterialCommunityIcons as Icon} from '@/components/app-icon';
 import {useLanguage} from '@/lib/language';
 import {FAMILY_HEROES,type FamilyHeroId,type FamilySelection} from '@/shared/family-heroes';
 import type {TutaMood} from './interactive-tuta';
@@ -41,13 +42,13 @@ export function FamilyHeroGuide({id,mood,message,action,team,celebrating=false}:
  },[id,mood,action,celebrating,motion]);
  const success=mood==='happy'||mood==='celebrate';
  const tryAgain=mood==='sad'||mood==='determined'||mood==='encourage';
- useEffect(()=>{if(action>0&&(success||tryAgain))speakTuta(message,{language:en?'en':'ar'});},[action,celebrating]);
+ useEffect(()=>{if(action>0&&(success||tryAgain))speakFamilyHero(message,id,{language:en?'en':'ar'});},[action,celebrating,id,message,en,success,tryAgain]);
  const label=celebrating&&team?(en?'The Rahiq family':'عائلة رحيق'):(en?hero.en:hero.ar);
  return <View style={[s.guide,{backgroundColor:success?'#E2F5D8':tryAgain?'#FFF1DF':'#FFF6DF',borderColor:success?'#A6D99A':'#E7D6A1'}]}>
   <Animated.View style={{transform:[{translateY:motion.interpolate({inputRange:[0,1],outputRange:[0,success?-9:-3]})},{scale:motion.interpolate({inputRange:[0,1],outputRange:[1,success?1.08:1.03]})},{rotate:motion.interpolate({inputRange:[0,1],outputRange:['0deg',success?'5deg':'-5deg']})}]}}>
    {celebrating&&team?<FamilyGroup size={86}/>:<FamilyPortrait id={id} size={96}/>}
   </Animated.View>
-  <View style={{flex:1,minWidth:0,gap:5}}><Text style={s.guideName}>{label} {success?'⭐ ✨':tryAgain?'😟 💛':''}</Text><Text accessibilityLiveRegion="polite" style={s.message}>{message}</Text></View>
+  <View style={{flex:1,minWidth:0,gap:5}}><Text style={s.guideName}>{label} {success?'⭐ ✨':tryAgain?'😟 💛':''}</Text><Text accessibilityLiveRegion="polite" style={s.message}>{message}</Text><Pressable accessibilityRole="button" accessibilityLabel={en?'Replay this family member voice':'إعادة صوت فرد العائلة'} onPress={()=>speakFamilyHero(message,id,{language:en?'en':'ar',force:true})} style={s.voiceReplay}><Icon name="volume-high" size={16} color="#8C5B12"/><Text style={s.voiceReplayText}>{en?'Hear again':'استمع مجدداً'}</Text></Pressable></View>
  </View>;
 }
 const s=StyleSheet.create({
@@ -62,5 +63,7 @@ const s=StyleSheet.create({
  selectedText:{color:'#FFF'},
  guide:{borderRadius:18,borderWidth:1,padding:10,flexDirection:'row',gap:12,alignItems:'center'},
  guideName:{fontSize:17,fontWeight:'900',color:'#183C38',textAlign:'auto'},
+ voiceReplay:{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'#FFF0C2',borderColor:'#E9D08C',borderWidth:1,borderRadius:999,paddingHorizontal:10,paddingVertical:6,minHeight:32},
+ voiceReplayText:{fontSize:12,fontWeight:'900',color:'#8C5B12'},
  message:{fontSize:15,fontWeight:'700',lineHeight:22,color:'#53604C',textAlign:'auto'},
 });

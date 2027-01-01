@@ -1,4 +1,5 @@
 import { duckMusic, getSoundSettings, sfx } from '@/lib/game-sounds';
+import type { FamilyHeroId } from '@/shared/family-heroes';
 
 // Cross-platform voice helper for Tuta ("Berry").
 // Uses the Web Speech API (speechSynthesis) when available on web, ducks
@@ -112,3 +113,25 @@ export const TUTA_TIPS = [
   'Try it and discover the answer 🔍',
   'Great job, keep playing and learning! 🎉',
 ];
+
+
+/** Individual voice signatures for the five family heroes.
+ * The browser/device speech engine supplies the Arabic or English voice;
+ * each character has a distinct pitch and speaking rhythm.
+ */
+const FAMILY_VOICE_PROFILES: Record<FamilyHeroId, { rate: number; pitch: number }> = {
+  father: { rate: 0.91, pitch: 0.88 },
+  mother: { rate: 0.94, pitch: 1.08 },
+  brother: { rate: 1.02, pitch: 1.18 },
+  sister: { rate: 0.99, pitch: 1.31 },
+  little: { rate: 0.86, pitch: 1.43 },
+};
+
+export function speakFamilyHero(
+  text: string,
+  hero: FamilyHeroId,
+  opts: Omit<TutaSpeakOptions, 'rate' | 'pitch'> = {},
+): boolean {
+  const profile = FAMILY_VOICE_PROFILES[hero];
+  return speakTuta(text, { ...opts, rate: profile.rate, pitch: profile.pitch });
+}
