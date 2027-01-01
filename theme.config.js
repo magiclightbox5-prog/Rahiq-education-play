@@ -1,14 +1,14 @@
 /** @type {const} */
+/** Rahiq Magical Bee World — warm honey, leaf green and soft educational pastels. */
 const themeColors = {
-  primary: { light: '#0a7ea4', dark: '#0a7ea4' },
-  background: { light: '#ffffff', dark: '#151718' },
-  surface: { light: '#f5f5f5', dark: '#1e2022' },
-  foreground: { light: '#11181C', dark: '#ECEDEE' },
-  muted: { light: '#687076', dark: '#9BA1A6' },
-  border: { light: '#E5E7EB', dark: '#334155' },
-  success: { light: '#22C55E', dark: '#4ADE80' },
-  warning: { light: '#F59E0B', dark: '#FBBF24' },
-  error: { light: '#EF4444', dark: '#F87171' },
+  primary: { light: '#B87918', dark: '#F0C45D' },
+  background: { light: '#FFF9ED', dark: '#1E2924' },
+  surface: { light: '#FFFCF6', dark: '#2A3831' },
+  foreground: { light: '#263A31', dark: '#F6F0E2' },
+  muted: { light: '#718076', dark: '#B8C4BA' },
+  border: { light: '#E9DCC2', dark: '#526357' },
+  success: { light: '#31835F', dark: '#71C99A' },
+  warning: { light: '#D99B24', dark: '#F2C45C' },
+  error: { light: '#D85C58', dark: '#F28A83' },
 };
-
 module.exports = { themeColors };
