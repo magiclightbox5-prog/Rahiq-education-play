@@ -1,4 +1,8 @@
 export const UI_AR: Record<string,string> = {
+  "Choose your Rahiq adventure": "اختر مغامرتك مع رحيق",
+  "Watch · Discover · Play and Learn": "شاهد - اكتشف - العب وتعلم",
+  "More ways to learn": "طرق أخرى للتعلّم",
+  "Progress, friends and teaching tools": "التقدم والأصدقاء وأدوات التعليم",
   "Lesson Studio": "إعداد الدروس",
   "Lesson setup": "إعداد الدروس",
   "Library": "المكتبة",
