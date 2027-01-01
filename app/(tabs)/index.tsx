@@ -18,6 +18,7 @@ import { getDeviceModeMaxWidth } from "@/shared/device-mode";
 import { LanguageButton, useLanguage } from "@/lib/language";
 import { SupabaseProgressPanel } from "@/components/supabase-progress-panel";
 import { FriendInviteButton } from "@/components/friend-invite-button";
+import { getSectionVisualTheme } from "@/shared/rahiq-visual-identity";
 
 const COLORS = { background: "#F8F6F0", ink: "#21372F", muted: "#768078", green: "#176B56", paleGreen: "#EAF2EC", line: "#EAE6DC", amber: "#EAB953" };
 const DURATIONS = [10, 15, 20, 30] as const;
@@ -53,6 +54,9 @@ export default function HomeScreen() {
   const { mode } = useDeviceMode();
   const { isEnglish } = useLanguage();
   const router = useRouter();
+  const familyTheme = getSectionVisualTheme("family");
+  const assemblyTheme = getSectionVisualTheme("assembly");
+  const lightTheme = getSectionVisualTheme("light");
   const [lesson, setLesson] = useState("");
   const [subject, setSubject] = useState<AppSubject>("العلوم");
   const [gradeId, setGradeId] = useState<(typeof GRADES)[number]["id"]>("kg");
@@ -139,24 +143,24 @@ export default function HomeScreen() {
           <View style={{ flex: 1 }}><Text style={{ color: COLORS.ink, fontSize: 20, fontWeight: "900", textAlign: "auto" }}>{uiText(isEnglish, "Let’s play with Tuta!")}</Text><Text style={{ color: "#79501C", fontSize: 13, lineHeight: 21, textAlign: "auto" }}>{uiText(isEnglish, "Tuta guides children through colors, shapes, and dot games")}</Text></View>
           <MaterialCommunityIcons name="play-circle" size={34} color="#9B5414" />
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => router.push("/family-games")} style={({pressed})=>({backgroundColor:"#DDF3E1",borderRadius:24,padding:16,marginBottom:16,flexDirection:"row",alignItems:"center",gap:12,opacity:pressed?.82:1})}>
-          <View style={{width:72,height:86,borderRadius:24,backgroundColor:"#F0FBF1",alignItems:"center",justifyContent:"center"}}><MaterialCommunityIcons name="account-group" size={43} color="#176B56"/></View>
-          <View style={{flex:1}}><Text style={{color:COLORS.ink,fontSize:20,fontWeight:"900",textAlign:"auto"}}>{isEnglish?"Rahiq & Family Games":"ألعاب رحيق والعائلة"}</Text><Text style={{color:"#176B56",fontSize:13,lineHeight:21,textAlign:"auto"}}>{isEnglish?"Professions and social stories":"المهن والرحيق الاجتماعي"}</Text></View>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/family-games")} style={({pressed})=>({backgroundColor:familyTheme.stage,borderColor:familyTheme.border,borderWidth:1,borderRadius:24,padding:16,marginBottom:16,flexDirection:"row",alignItems:"center",gap:12,opacity:pressed?.82:1})}>
+          <View style={{width:72,height:86,borderRadius:24,backgroundColor:familyTheme.accentSoft,alignItems:"center",justifyContent:"center"}}><MaterialCommunityIcons name="account-group" size={43} color={familyTheme.accent}/></View>
+          <View style={{flex:1}}><Text style={{color:COLORS.ink,fontSize:20,fontWeight:"900",textAlign:"auto"}}>{isEnglish?"Rahiq & Family Games":"ألعاب رحيق والعائلة"}</Text><Text style={{color:familyTheme.accent,fontSize:13,lineHeight:21,textAlign:"auto"}}>{isEnglish?"Professions and social stories":"المهن والرحيق الاجتماعي"}</Text></View>
         </Pressable>
         <View style={{ backgroundColor: "#FFFDF7", borderRadius: 28, borderWidth: 1, borderColor: "#E9DFC7", padding: 13, marginBottom: 16, gap: 10 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 5, paddingVertical: 4 }}>
           <MaterialCommunityIcons name="lightbulb-on-outline" size={28} color="#B27B27" />
           <View style={{ flex: 1 }}><Text style={{ color: COLORS.ink, fontSize: 21, fontWeight: "900", textAlign: "auto" }}>{isEnglish ? "Rahiq Games & The Lightbox" : "ألعاب رحيق والصندوق الضوئي"}</Text><Text style={{ color: "#7B6A46", fontSize: 12, lineHeight: 18, textAlign: "auto" }}>{isEnglish ? "Assembly, light and coloring games" : "ألعاب التركيب والضوء والتلوين"}</Text></View>
         </View>
-        <Pressable accessibilityRole="button" onPress={()=>router.push("/assembly-games")} style={({pressed})=>({backgroundColor:"#E0EDF9",borderRadius:24,padding:16,marginBottom:2,flexDirection:"row",alignItems:"center",gap:12,opacity:pressed?.82:1})}>
-          <View style={{width:72,height:86,borderRadius:24,backgroundColor:"#F3F8FF",alignItems:"center",justifyContent:"center"}}><MaterialCommunityIcons name="puzzle" size={43} color="#315B93"/></View>
-          <View style={{flex:1}}><Text style={{color:COLORS.ink,fontSize:20,fontWeight:"900",textAlign:"auto"}}>{isEnglish?"Rahiq Assembly Games":"ألعاب رحيق التركيبية"}</Text><Text style={{color:"#315B93",fontSize:13,lineHeight:21,textAlign:"auto"}}>{isEnglish?"Assemble animals · Assemble dinosaurs":"ركّب الحيوانات · ركّب الديناصورات"}</Text></View>
-          <MaterialCommunityIcons name="play-circle" size={32} color="#315B93"/>
+        <Pressable accessibilityRole="button" onPress={()=>router.push("/assembly-games")} style={({pressed})=>({backgroundColor:assemblyTheme.stage,borderColor:assemblyTheme.border,borderWidth:1,borderRadius:24,padding:16,marginBottom:2,flexDirection:"row",alignItems:"center",gap:12,opacity:pressed?.82:1})}>
+          <View style={{width:72,height:86,borderRadius:24,backgroundColor:assemblyTheme.accentSoft,alignItems:"center",justifyContent:"center"}}><MaterialCommunityIcons name="puzzle" size={43} color={assemblyTheme.accent}/></View>
+          <View style={{flex:1}}><Text style={{color:COLORS.ink,fontSize:20,fontWeight:"900",textAlign:"auto"}}>{isEnglish?"Rahiq Assembly Games":"ألعاب رحيق التركيبية"}</Text><Text style={{color:assemblyTheme.accent,fontSize:13,lineHeight:21,textAlign:"auto"}}>{isEnglish?"Assemble animals · Assemble dinosaurs":"ركّب الحيوانات · ركّب الديناصورات"}</Text></View>
+          <MaterialCommunityIcons name="play-circle" size={32} color={assemblyTheme.accent}/>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={()=>router.push("/light-coloring")} style={({pressed})=>({backgroundColor:"#FCE7C9",borderRadius:24,padding:16,marginBottom:2,flexDirection:"row",alignItems:"center",gap:12,opacity:pressed?.82:1})}>
-          <View style={{width:72,height:86,borderRadius:24,backgroundColor:"#FFF8ED",alignItems:"center",justifyContent:"center"}}><MaterialCommunityIcons name="palette" size={43} color="#9B5414"/></View>
-          <View style={{flex:1}}><Text style={{color:COLORS.ink,fontSize:20,fontWeight:"900",textAlign:"auto"}}>{isEnglish?"Rahiq Light & Coloring":"رحيق الضوء والتلوين"}</Text><Text style={{color:"#9B5414",fontSize:13,lineHeight:21,textAlign:"auto"}}>{isEnglish?"Color by number":"لوّن بالأرقام"}</Text></View>
-          <MaterialCommunityIcons name="play-circle" size={32} color="#9B5414"/>
+        <Pressable accessibilityRole="button" onPress={()=>router.push("/light-coloring")} style={({pressed})=>({backgroundColor:lightTheme.stage,borderColor:lightTheme.border,borderWidth:1,borderRadius:24,padding:16,marginBottom:2,flexDirection:"row",alignItems:"center",gap:12,opacity:pressed?.82:1})}>
+          <View style={{width:72,height:86,borderRadius:24,backgroundColor:lightTheme.accentSoft,alignItems:"center",justifyContent:"center"}}><MaterialCommunityIcons name="palette" size={43} color={lightTheme.accent}/></View>
+          <View style={{flex:1}}><Text style={{color:COLORS.ink,fontSize:20,fontWeight:"900",textAlign:"auto"}}>{isEnglish?"Rahiq Light & Coloring":"رحيق الضوء والتلوين"}</Text><Text style={{color:lightTheme.accent,fontSize:13,lineHeight:21,textAlign:"auto"}}>{isEnglish?"Color by number":"لوّن بالأرقام"}</Text></View>
+          <MaterialCommunityIcons name="play-circle" size={32} color={lightTheme.accent}/>
         </Pressable>
         </View>
         <View style={{ marginBottom: 16 }}><HologramGames /></View>

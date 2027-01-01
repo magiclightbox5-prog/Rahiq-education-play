@@ -78,7 +78,26 @@ function Challenge({game,level,done,back,target=10,canonical,stars,next,nextLabe
  const signal=useCallback((m:TutaMood)=>{setMood(m);setAction(x=>x+1);if(moodTimer.current)clearTimeout(moodTimer.current);moodTimer.current=setTimeout(()=>setMood('think'),1100);},[]);
  const initial=useMemo(()=>({id:game[0],level,target,professionId:professionId??null,unified:!!canonical,language:en?'en':'ar',hearts:bank.hearts,protected:!!bank.protection,sfxEnabled:getSoundSettings().sfxEnabled,voiceEnabled:getSoundSettings().voiceEnabled,runId:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),budget:getExerciseTimeSec(level)}),[attempt,game,level,en,target,professionId]);
  const lastWrong=useRef(0),lastCorrect=useRef(0),finished=useRef(false);const doneRef=useRef(done);doneRef.current=done;
- const html=useMemo(()=>kidsGameHTML.replace('__RAHIQ_CONFIG__',JSON.stringify(initial)).replace('__RAHIQ_JOB_ART__',()=>game[0]==='jobs'?professionArtJSON:'{"roles":[],"images":{}}'),[initial]);
+ const html=useMemo(()=>{
+  const identityCss=`<style id="rahiq-game-identity">
+  :root{--rahiq-bg:${gameVisual.background};--rahiq-surface:${gameVisual.surface};--rahiq-stage:${gameVisual.stage};--rahiq-accent:${gameVisual.accent};--rahiq-accent-soft:${gameVisual.accentSoft};--rahiq-border:${gameVisual.border};--rahiq-text:${gameVisual.text};}
+  html,body{min-height:100%;background:var(--rahiq-bg)!important;color:var(--rahiq-text)!important;}
+  body{background:radial-gradient(circle at 12% 10%,var(--rahiq-accent-soft),transparent 34%),linear-gradient(145deg,var(--rahiq-bg),var(--rahiq-surface))!important;}
+  .topbar{background:var(--rahiq-surface)!important;border-bottom:4px solid var(--rahiq-border)!important;color:var(--rahiq-text)!important;}
+  .topbar h1,.section-title{color:var(--rahiq-text)!important;}
+  main{background:transparent!important;}
+  .game-card,.prof-card,.letter-word,.shape-box,.color-box,.pattern-row,.count-items,.sizes-row,.addition-row,.job-stage,.diff-panel,.order-step,.puzzle-preview{background:var(--rahiq-stage)!important;border:1px solid var(--rahiq-border)!important;color:var(--rahiq-text)!important;}
+  .game-card{border-bottom:7px solid var(--rahiq-accent)!important;}
+  .game-card .icon{background:var(--rahiq-accent-soft)!important;}
+  .prof-card{border-bottom:6px solid var(--rahiq-accent)!important;}
+  .back-btn,.speak-btn{background:var(--rahiq-accent)!important;color:#fff!important;box-shadow:0 4px 0 var(--rahiq-border)!important;}
+  .stars{border-color:var(--rahiq-accent)!important;color:var(--rahiq-text)!important;}
+  .opt{border:2px solid var(--rahiq-border)!important;background:var(--rahiq-surface)!important;color:var(--rahiq-text)!important;}
+  .opt.good{background:#d8f5dc!important;}.opt.bad{background:#ffc9c9!important;}
+  .family-section{border-top-color:var(--rahiq-border)!important;}
+  </style>`;
+  return kidsGameHTML.replace('</head>',identityCss+'</head>').replace('__RAHIQ_CONFIG__',JSON.stringify(initial)).replace('__RAHIQ_JOB_ART__',()=>game[0]==='jobs'?professionArtJSON:'{"roles":[],"images":{}}');
+ },[initial,gameVisual]);
  const onMessage=useCallback((raw:unknown)=>{if(typeof raw!=='string'||raw.length>1000||finished.current)return;try{
   const m=JSON.parse(raw);if(m.runId!==initial.runId||m.game!==initial.id||!Number.isInteger(m.wrong)||!Number.isInteger(m.score)||m.score<0||m.score>target||m.wrong<0||m.wrong>1000)return;
   if(m.type==='character'&&initial.id==='jobs'&&m.score===lastCorrect.current&&m.wrong===lastWrong.current&&FAMILY_HEROES.some(h=>h.id===m.hero)){setJobHero(m.hero as FamilyHeroId);return;}
